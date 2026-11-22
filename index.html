@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bình Chọn Khán Giả (15s) — Ai Là Triệu Phú (Nhóm 8)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1e3a8a 0%, #04081a 78%);
+      color: #f8fafc; min-height: 100vh; padding: 16px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .card {
+      background: rgba(12, 20, 51, 0.96);
+      border: 2.5px solid #fbbf24; border-radius: 22px;
+      max-width: 480px; width: 100%; padding: 22px 18px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.68);
+      text-align: center;
+    }
+    .top-row {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .badge {
+      background: linear-gradient(90deg, #fbbf24, #f59e0b);
+      color: #09102b; font-weight: 900; padding: 5px 13px; border-radius: 999px;
+      font-size: 0.82rem;
+    }
+    .timer-pill {
+      background: rgba(251, 191, 36, 0.16); border: 1.5px solid #fbbf24;
+      color: #fbbf24; font-weight: 900; padding: 5px 13px; border-radius: 999px;
+      font-size: 0.92rem;
+    }
+    .timer-pill.danger {
+      background: rgba(239, 68, 68, 0.25); border-color: #ef4444; color: #fecaca;
+    }
+    .bar-bg {
+      width: 100%; height: 7px; background: rgba(255,255,255,0.1);
+      border-radius: 99px; overflow: hidden; margin-bottom: 14px;
+    }
+    .bar-fill {
+      height: 100%; width: 100%;
+      background: linear-gradient(90deg, #22c55e, #fbbf24, #ef4444);
+      transition: width 0.3s linear;
+    }
+    h2 { color: #fbbf24; font-size: 1.25rem; margin-bottom: 8px; text-transform: uppercase; }
+    .q-en { font-size: 1.02rem; font-weight: 700; line-height: 1.4; margin-bottom: 6px; color: #fff; }
+    .q-vi { font-size: 0.9rem; color: #bae6fd; margin-bottom: 15px; line-height: 1.35; }
+    .btn {
+      width: 100%; padding: 14px 16px; margin-bottom: 10px;
+      border-radius: 14px; border: 2px solid #cbd5e1;
+      background: linear-gradient(180deg, #10205a, #070e2c);
+      color: #fff; font-size: 0.98rem; font-weight: 700; text-align: left;
+      cursor: pointer; display: flex; align-items: center; gap: 10px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: #fbbf24; background: linear-gradient(180deg, #1b3280, #0d1842); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn .lbl { color: #fbbf24; font-weight: 900; font-size: 1.08rem; min-width: 38px; }
+    .btn.voted { background: linear-gradient(180deg, #15803d, #14532d); border-color: #22c55e; }
+    .btn:disabled { opacity: 0.58; cursor: not-allowed; }
+    .msg {
+      display: none; margin-top: 12px; padding: 11px;
+      background: rgba(34, 197, 94, 0.18); border: 1.5px solid #22c55e;
+      border-radius: 12px; color: #86efac; font-weight: 700; font-size: 0.92rem;
+    }
+    .expired-msg {
+      display: none; margin-top: 12px; padding: 11px;
+      background: rgba(239, 68, 68, 0.18); border: 1.5px solid #ef4444;
+      border-radius: 12px; color: #fecaca; font-weight: 700; font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="top-row">
+      <span class="badge" id="teamBadge">AI LÀ TRIỆU PHÚ · NHÓM 8</span>
+      <span class="timer-pill" id="timerPill">⏱ 15s</span>
+    </div>
+    <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+    <h2>👥 Khán Giả Bình Chọn (15 Giây)</h2>
+    <div class="q-en" id="qEn">Đang kết nối trường quay...</div>
+    <div class="q-vi" id="qVi">Hãy chọn đáp án bạn cho là đúng nhất trong 15 giây:</div>
+    <div id="opts"></div>
+    <div class="msg" id="msg">✅ Đã gửi bình chọn! Kết quả đã tự động cập nhật lên màn hình chính!</div>
+    <div class="expired-msg" id="expiredMsg">⏰ Đã hết 15 giây bình chọn! Hãy nhìn lên màn hình chính để xem kết quả!</div>
+  </div>
+
+  <script>
+    const STATE_TOPIC = "ge3_nhom8_altp_state_2026";
+    const VOTE_TOPIC = "ge3_nhom8_altp_votes_2026";
+
+    let currentPollId = "";
+    let votedPollId = localStorage.getItem("altp_voted_poll_id") || "";
+    let timeLeft = 15;
+    let countdownId = null;
+
+    function startCountdown(secondsLeft) {
+      clearInterval(countdownId);
+      timeLeft = Math.max(0, Math.min(15, secondsLeft));
+      updateTimerUI();
+      if (timeLeft <= 0) {
+        lockExpired();
+        return;
+      }
+      countdownId = setInterval(() => {
+        timeLeft--;
+        updateTimerUI();
+        if (timeLeft <= 0) {
+          clearInterval(countdownId);
+          lockExpired();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const pill = document.getElementById("timerPill");
+      const bar = document.getElementById("barFill");
+      pill.textContent = timeLeft > 0 ? `⏱ Còn ${timeLeft}s` : "⏰ Hết giờ";
+      pill.classList.toggle("danger", timeLeft <= 5);
+      bar.style.width = `${Math.max(0, (timeLeft / 15) * 100)}%`;
+    }
+
+    function lockExpired() {
+      document.querySelectorAll(".btn").forEach(b => b.disabled = true);
+      if (votedPollId !== currentPollId) {
+        document.getElementById("expiredMsg").style.display = "block";
+      }
+    }
+
+    function renderPollState(st) {
+      if (!st || !st.poll_id) return;
+      if (st.poll_id === currentPollId) return;
+      currentPollId = st.poll_id;
+
+      document.getElementById("msg").style.display = "none";
+      document.getElementById("expiredMsg").style.display = "none";
+      document.getElementById("teamBadge").textContent = `CÂU #${st.q_num || 1} · TRỢ GIÚP NHÓM ${st.team_num || 1}`;
+      document.getElementById("qEn").textContent = st.q_en || `Question #${st.q_num || 1}`;
+      document.getElementById("qVi").textContent = st.q_vi || "Chọn đáp án đúng nhất trong 15 giây:";
+
+      const alreadyVoted = (votedPollId === currentPollId);
+      const box = document.getElementById("opts");
+      box.innerHTML = "";
+      const options = st.options || ["Option A", "Option B", "Option C", "Option D"];
+      ["A", "B", "C", "D"].forEach((k, i) => {
+        const b = document.createElement("button");
+        b.className = "btn";
+        b.disabled = alreadyVoted;
+        b.innerHTML = `<span class="lbl">◆ ${k}:</span><span>${options[i] || k}</span>`;
+        b.onclick = () => submitVote(k, b);
+        box.appendChild(b);
+      });
+
+      if (alreadyVoted) {
+        document.getElementById("msg").style.display = "block";
+      }
+
+      const elapsed = st.started_at ? Math.floor((Date.now() - st.started_at) / 1000) : 0;
+      const remain = (elapsed >= 0 && elapsed <= 20) ? Math.max(1, 15 - elapsed) : 15;
+      startCountdown(remain);
+    }
+
+    async function submitVote(choice, btn) {
+      if (votedPollId === currentPollId || timeLeft <= 0) return;
+      votedPollId = currentPollId;
+      localStorage.setItem("altp_voted_poll_id", currentPollId);
+      btn.classList.add("voted");
+      document.querySelectorAll(".btn").forEach(x => x.disabled = true);
+      document.getElementById("msg").style.display = "block";
+
+      const payload = JSON.stringify({ poll_id: currentPollId, choice, ts: Date.now() });
+      try {
+        fetch(`https://ntfy.sh/${VOTE_TOPIC}`, { method: "POST", body: payload }).catch(() => {});
+      } catch (e) {}
+      try {
+        fetch("/api/vote", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ choice })
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
+    function renderInstantFromURL() {
+      const p = new URLSearchParams(window.location.search);
+      const pid = p.get("pid") || ("q" + (p.get("q") || "1") + "_t" + (p.get("t") || "1"));
+      const qNum = p.get("q") || "1";
+      const tNum = p.get("t") || "1";
+      const opts = [
+        p.get("a") || "Phương án A (Xem trên màn hình chính)",
+        p.get("b") || "Phương án B (Xem trên màn hình chính)",
+        p.get("c") || "Phương án C (Xem trên màn hình chính)",
+        p.get("d") || "Phương án D (Xem trên màn hình chính)"
+      ];
+      renderPollState({
+        poll_id: pid,
+        q_num: qNum,
+        team_num: tNum,
+        q_en: p.get("qe") || `Question #${qNum} — Choose A, B, C, or D in 15 seconds:`,
+        q_vi: "Chọn ngay đáp án A, B, C hoặc D bên dưới trong 15 giây:",
+        options: opts,
+        started_at: Date.now()
+      });
+    }
+
+    async function fetchCloudState() {
+      // 1. Fetch latest state from ntfy.sh cloud topic (works on 4G/5G/any Wi-Fi!)
+      try {
+        const ctrl = new AbortController();
+        setTimeout(() => ctrl.abort(), 1500);
+        const r = await fetch(`https://ntfy.sh/${STATE_TOPIC}/json?poll=1&since=20m`, { cache: "no-store", signal: ctrl.signal });
+        if (r.ok) {
+          const text = await r.text();
+          const lines = text.trim().split("\n").filter(Boolean);
+          for (let i = lines.length - 1; i >= 0; i--) {
+            try {
+              const ev = JSON.parse(lines[i]);
+              if (ev.event === "message" && ev.message) {
+                const st = JSON.parse(ev.message);
+                if (st && st.poll_id) {
+                  renderPollState(st);
+                  return;
+                }
+              }
+            } catch (e) {}
+          }
+        }
+      } catch (e) {}
+    }
+
+    // Render 4 buttons A/B/C/D and start 15s timer IMMEDIATELY (<0.05s) on load!
+    renderInstantFromURL();
+    fetchCloudState();
+    setInterval(fetchCloudState, 2000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ai Là Triệu Phú — Phiên Bản Công Nghệ 7 Nhóm (Nhóm 8 · GE3-TT0319)</title>
+  <style>
+    :root {
+      --bg: #04081a;
+      --panel: #0c1433;
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.35);
+      --blue: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background:
+        repeating-linear-gradient(90deg, transparent 0px, transparent 140px, rgba(220, 38, 38, 0.07) 142px, rgba(56, 189, 248, 0.08) 148px, transparent 152px),
+        radial-gradient(circle at 50% 18%, #1a2d6d 0%, #091133 48%, var(--bg) 82%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px 20px 24px;
+      overflow-x: hidden;
+    }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-ring {
+      width: 48px; height: 48px; border-radius: 50%;
+      border: 3px solid var(--gold);
+      background: radial-gradient(circle, #1e3a8a, #09102b);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; color: var(--gold); font-size: 1.05rem;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.4);
+    }
+    .brand h1 { font-size: 1.4rem; color: var(--gold); text-transform: uppercase; }
+    .brand p { color: var(--muted); font-size: 0.85rem; }
+    .controls { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+    button {
+      cursor: pointer; border: none; border-radius: 10px; font-weight: 700;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    button:active { transform: scale(0.96); }
+    .btn-ghost {
+      background: rgba(255,255,255,0.08); color: var(--text);
+      padding: 8px 11px; font-size: 0.82rem; border: 1px solid rgba(255,255,255,0.14);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.16); }
+    .game-clock {
+      display: flex; align-items: center; gap: 7px;
+      background: rgba(251, 191, 36, 0.12); border: 1px solid var(--gold-soft);
+      padding: 6px 11px; border-radius: 10px; color: var(--gold); font-weight: 800; font-size: 0.88rem;
+    }
+    .clock-btn { background: rgba(251, 191, 36, 0.28); color: #fff; padding: 4px 8px; border-radius: 7px; font-size: 0.76rem; }
+
+    .teams-grid {
+      display: grid; grid-template-columns: repeat(7, minmax(100px, 1fr));
+      gap: 9px; margin-bottom: 14px;
+    }
+    @media (max-width: 980px) { .teams-grid { grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); } }
+    .team-card {
+      background: var(--panel); border: 2px solid rgba(56, 189, 248, 0.22);
+      border-radius: 13px; padding: 8px 6px; text-align: center; cursor: pointer; transition: all 0.18s ease;
+    }
+    .team-card.active {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, #1b285c, #0e1638);
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.32);
+      transform: translateY(-2px);
+    }
+    .team-name { font-size: 0.86rem; color: var(--blue); font-weight: 700; }
+    .team-score { font-size: 1.1rem; font-weight: 900; color: var(--gold); margin: 3px 0 5px; }
+    .team-score.negative { color: #f87171; }
+    .team-btns { display: flex; justify-content: center; gap: 5px; }
+    .mini-btn { padding: 3px 7px; font-size: 0.72rem; border-radius: 6px; color: #fff; }
+    .mini-plus { background: rgba(34, 197, 94, 0.25); border: 1px solid var(--green); }
+    .mini-minus { background: rgba(239, 68, 68, 0.25); border: 1px solid var(--red); }
+
+    .stage { display: grid; grid-template-columns: 1fr 270px; gap: 16px; align-items: start; }
+    @media (max-width: 980px) { .stage { grid-template-columns: 1fr; } }
+
+    .arena {
+      background: rgba(12, 20, 51, 0.92);
+      border: 2px solid rgba(251, 191, 36, 0.35);
+      border-radius: 20px; padding: 18px 22px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+    }
+    .arena-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+    .turn-badge {
+      background: linear-gradient(90deg, var(--gold), #f59e0b);
+      color: #09102b; padding: 6px 14px; border-radius: 999px; font-weight: 900; font-size: 0.9rem;
+    }
+    .prize-badge {
+      background: rgba(56, 189, 248, 0.16); border: 1px solid var(--blue);
+      color: var(--blue); padding: 5px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 800;
+    }
+    .q-timer {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(251, 191, 36, 0.14); border: 1px solid var(--gold);
+      color: var(--gold); padding: 5px 13px; border-radius: 999px; font-weight: 800;
+    }
+    .q-timer.danger { background: rgba(239, 68, 68, 0.25); border-color: var(--red); color: #fecaca; animation: pulse 0.55s infinite alternate; }
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+    .timer-bar-bg { width: 100%; height: 6px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    .timer-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--green), var(--gold), var(--red)); transition: width 0.35s linear; }
+
+    .lifelines { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+    .life-btn {
+      background: linear-gradient(180deg, #1b2a66, #0d1638);
+      border: 2px solid var(--blue); color: #e0f2fe;
+      padding: 8px 12px; border-radius: 999px; font-size: 0.82rem;
+    }
+    .life-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+    .life-btn:disabled { opacity: 0.32; cursor: not-allowed; }
+
+    .question-box {
+      position: relative;
+      background: linear-gradient(180deg, #0b1947 0%, #050c26 50%, #0b1947 100%);
+      border: 2.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 20px 28px; text-align: center; margin-bottom: 14px;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.3), inset 0 0 18px rgba(148, 163, 184, 0.25);
+      clip-path: polygon(2.2% 0%, 97.8% 0%, 100% 50%, 97.8% 100%, 2.2% 100%, 0% 50%);
+    }
+    .q-en { font-size: 1.28rem; line-height: 1.4; font-weight: 700; color: #fff; }
+    .q-vi { font-size: 0.95rem; color: #bae6fd; margin-top: 8px; font-weight: 500; }
+
+    .assist-panel {
+      display: none; background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 12px;
+      padding: 10px 14px; margin-bottom: 14px; text-align: center; font-size: 0.94rem; color: #e0f2fe;
+    }
+    .assist-panel.visible { display: block; }
+
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 640px) { .options-grid { grid-template-columns: 1fr; } }
+    .opt-btn {
+      background: linear-gradient(180deg, #0d1d52 0%, #060e2b 50%, #0d1d52 100%);
+      border: 2px solid #cbd5e1; border-radius: 14px;
+      padding: 14px 22px; color: #fff; font-size: 1rem; text-align: left;
+      display: flex; align-items: center; gap: 10px;
+      clip-path: polygon(3.2% 0%, 96.8% 0%, 100% 50%, 96.8% 100%, 3.2% 100%, 0% 50%);
+      box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.2);
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--gold); background: linear-gradient(180deg, #1d3178, #111c4a); }
+    .opt-btn .lbl { color: var(--gold); font-weight: 900; font-size: 1.08rem; }
+    .opt-btn.eliminated { opacity: 0.16; pointer-events: none; text-decoration: line-through; }
+    .opt-btn.pending { background: linear-gradient(180deg, #b45309, #78350f); border-color: var(--gold); animation: pulse 0.4s infinite alternate; }
+    .opt-btn.correct { background: linear-gradient(180deg, #15803d, #14532d); border-color: var(--green); }
+    .opt-btn.wrong { background: linear-gradient(180deg, #b91c1c, #7f1d1d); border-color: var(--red); }
+
+    .bottom-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .btn-next { background: linear-gradient(90deg, var(--gold), #f59e0b); color: #09102b; padding: 11px 20px; font-size: 0.95rem; font-weight: 900; }
+    .steal-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 0.82rem; color: var(--muted); }
+    .steal-btn { background: rgba(168, 85, 247, 0.22); border: 1px solid rgba(168, 85, 247, 0.55); color: #e9d5ff; padding: 5px 10px; border-radius: 8px; font-size: 0.8rem; }
+
+    .ladder { background: var(--panel); border: 2px solid rgba(251, 191, 36, 0.28); border-radius: 18px; padding: 14px; }
+    .ladder h3 { color: var(--gold); font-size: 0.94rem; text-align: center; margin-bottom: 10px; text-transform: uppercase; }
+    .q-pills { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
+    .q-pill { position: relative; overflow: hidden; background: rgba(255,255,255,0.06); border: 1px solid rgba(56, 189, 248, 0.25); color: var(--text); padding: 7px 0; border-radius: 8px; font-size: 0.84rem; }
+    .q-pill.current { background: var(--gold); color: #09102b; border-color: var(--gold); font-weight: 900; }
+    .q-pill.done {
+      background:
+        linear-gradient(to top right, transparent calc(50% - 1.5px), #ef4444 calc(50% - 1.5px), #ef4444 calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+        linear-gradient(to bottom right, transparent calc(50% - 1.5px), #ef4444 calc(50% - 1.5px), #ef4444 calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+        rgba(15, 23, 42, 0.45);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: rgba(148, 163, 184, 0.4);
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    .tier-legend { font-size: 0.78rem; color: var(--muted); line-height: 1.55; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 8px; }
+    .tier-legend strong { color: var(--gold); }
+
+    canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 100; }
+
+    /* Studio Intro Overlay */
+    #startOverlay {
+      position: fixed; inset: 0; z-index: 200;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(56,189,248,0.28), transparent 45%),
+        radial-gradient(circle at 80% 0%, rgba(168,85,247,0.28), transparent 45%),
+        radial-gradient(circle at 50% 45%, #1e3a8a 0%, #050a1f 75%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+    }
+    #startOverlay.hidden { display: none; }
+    .studio-emblem {
+      width: 240px; height: 240px; border-radius: 50%;
+      border: 6px solid var(--gold);
+      background: radial-gradient(circle, #312e81 0%, #1e1b4b 55%, #090d24 100%);
+      box-shadow: 0 0 60px rgba(56, 189, 248, 0.55), 0 0 28px rgba(251, 191, 36, 0.45);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      margin-bottom: 26px; position: relative;
+      animation: floatGlow 3s ease-in-out infinite alternate;
+    }
+    @keyframes floatGlow {
+      from { transform: scale(1); box-shadow: 0 0 45px rgba(56,189,248,0.45), 0 0 22px rgba(251,191,36,0.35); }
+      to { transform: scale(1.04); box-shadow: 0 0 75px rgba(168,85,247,0.65), 0 0 36px rgba(251,191,36,0.65); }
+    }
+    .studio-emblem .ring-top { font-size: 0.78rem; letter-spacing: 2px; color: #bae6fd; font-weight: 800; }
+    .studio-emblem .ring-mid { font-size: 1.55rem; font-weight: 900; color: #fff; text-shadow: 0 2px 12px rgba(251,191,36,0.8); margin: 8px 0; }
+    .studio-emblem .ring-bot { font-size: 0.78rem; letter-spacing: 2px; color: var(--gold); font-weight: 800; }
+    .studio-sub { color: #cbd5e1; font-size: 1.05rem; margin-bottom: 24px; max-width: 620px; }
+    .lets-play-btn {
+      background: linear-gradient(180deg, #1e293b, #090f24);
+      border: 3px solid var(--gold);
+      color: #fff; font-size: 1.5rem; font-weight: 900; letter-spacing: 2px;
+      padding: 16px 56px;
+      clip-path: polygon(8% 0%, 92% 0%, 100% 50%, 92% 100%, 8% 100%, 0% 50%);
+      box-shadow: 0 0 30px rgba(251, 191, 36, 0.45);
+    }
+    .lets-play-btn:hover { background: linear-gradient(180deg, #fbbf24, #d97706); color: #090f24; }
+  </style>
+</head>
+<body>
+  <div id="startOverlay">
+    <div class="studio-emblem">
+      <div class="ring-top">WHO WANTS TO BE A</div>
+      <div class="ring-mid">MILLIONAIRE</div>
+      <div class="ring-bot">AI LÀ TRIỆU PHÚ</div>
+    </div>
+    <p class="studio-sub">Group 8 · GE3 – TT0319 · 7 Teams Compete Across 40 Industry 4.0 &amp; 5.0 Tech Riddles</p>
+    <button class="lets-play-btn" onclick="startShow()">◆ LET'S PLAY! ◆</button>
+  </div>
+
+  <canvas id="confetti"></canvas>
+
+  <header>
+    <div class="brand">
+      <div class="logo-ring">ALTP</div>
+      <div>
+        <h1>Ai Là Triệu Phú — Phiên Bản Công Nghệ</h1>
+        <p>7 Nhóm Thi Đấu (Có Điểm Âm) · 50:50 (2 lần/nhóm) · Khán Giả (1 lần/nhóm)</p>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="game-clock">
+        <span>⏱ Lớp: <span id="mainClock">15:00</span></span>
+        <button class="clock-btn" id="mainClockBtn" onclick="toggleMainClock()">Bắt đầu</button>
+      </div>
+      <button class="btn-ghost" id="bgmBtn" onclick="toggleBgm()">🎵 Nhạc nền: BẬT</button>
+      <button class="btn-ghost" id="mcBtn" onclick="toggleMc()">🎙️ MC (EN): BẬT</button>
+      <button class="btn-ghost" onclick="readCurrentQuestion()">🔊 Read Question</button>
+      <button class="btn-ghost" onclick="nextTurn()">Đổi lượt ➔</button>
+      <button class="btn-ghost" onclick="resetGame()">Làm lại</button>
+    </div>
+  </header>
+
+  <div class="teams-grid" id="teamsGrid"></div>
+
+  <div class="stage">
+    <div class="arena">
+      <div class="arena-top">
+        <span class="turn-badge" id="turnBadge">Lượt chơi: Nhóm 1</span>
+        <span class="prize-badge" id="prizeBadge">Câu #1 · Đúng +200.000đ / Sai -100.000đ</span>
+        <div class="q-timer" id="qTimerBadge">
+          <span id="qTimerText">⏱ 20s</span>
+          <button class="clock-btn" onclick="addTenSeconds()">+10s</button>
+        </div>
+      </div>
+      <div class="timer-bar-bg"><div class="timer-bar-fill" id="timerBar"></div></div>
+
+      <div class="lifelines">
+        <button class="life-btn" id="life5050" onclick="use5050()"></button>
+        <button class="life-btn" id="lifePoll" onclick="useAudiencePoll()"></button>
+        <button class="life-btn" id="lifeHint" onclick="useHint()"></button>
+        <button class="life-btn" id="lifeSwap" onclick="useSwap()"></button>
+      </div>
+
+      <div class="question-box">
+        <div class="q-en" id="questionEn">Đang tải...</div>
+        <div class="q-vi" id="questionVi"></div>
+      </div>
+      <div class="assist-panel" id="assistPanel"></div>
+      <div class="options-grid" id="optionsGrid"></div>
+
+      <div class="bottom-actions">
+        <div class="steal-bar">
+          <span>Cướp thưởng:</span>
+          <button class="steal-btn" onclick="stealPrize(0)">N1</button>
+          <button class="steal-btn" onclick="stealPrize(1)">N2</button>
+          <button class="steal-btn" onclick="stealPrize(2)">N3</button>
+          <button class="steal-btn" onclick="stealPrize(3)">N4</button>
+          <button class="steal-btn" onclick="stealPrize(4)">N5</button>
+          <button class="steal-btn" onclick="stealPrize(5)">N6</button>
+          <button class="steal-btn" onclick="stealPrize(6)">N7</button>
+        </div>
+        <button class="btn-next" onclick="nextQuestion()">Câu tiếp theo ➔</button>
+      </div>
+    </div>
+
+    <div class="ladder">
+      <h3>Bảng 40 Câu Hỏi</h3>
+      <div class="q-pills" id="qPills"></div>
+      <div class="tier-legend">
+        <div><strong>Câu 1–14:</strong> +200.000đ / Sai -100.000đ</div>
+        <div><strong>Câu 15–28:</strong> +500.000đ / Sai -250.000đ</div>
+        <div><strong>Câu 29–40:</strong> +1.000.000đ / Sai -500.000đ</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Each question has 3 VERY SIMILAR / TRICKY distractors!
+    const QUESTIONS = [
+      { q: "I have absorbed billions of sentences yet feel nothing. I predict the next token so fluently that people mistake my probability math for genuine consciousness. Who am I?", vi: "Tôi đã hấp thụ hàng tỷ câu chữ nhưng không có cảm xúc. Tôi dự đoán từ tiếp theo mượt đến mức con người nhầm toán xác suất của tôi là ý thức thật.", a: "Large Language Model (ChatGPT)", d: ["Neural Search Indexer", "Semantic Knowledge Graph", "Automated Syntax Compiler"] },
+      { q: "I see in 360 degrees using invisible laser pulses and millimeter waves, making split-second life-or-death choices on asphalt while the person inside never touches a pedal. Who am I?", vi: "Tôi nhìn 360 độ bằng xung laser vô hình và sóng milimet, đưa ra quyết định sinh tử trên mặt đường trong tích tắc dù người bên trong không chạm vào bàn đạp.", a: "Autonomous Self-Driving Vehicle", d: ["Adaptive Cruise Control System", "Tele-Operated Logistics Truck", "Gyroscopic Balance Transporter"] },
+      { q: "Where human lungs would collapse instantly under crushing blackness, I work calmly at the end of an umbilical fiber cable—extending human eyes and steel claws into the abyss. Who am I?", vi: "Nơi phổi người sẽ bị ép nát ngay lập tức giữa bóng tối lạnh giá, tôi bình thản làm việc ở đầu sợi cáp quang — nối dài đôi mắt và bàn tay thép xuống vực thẳm.", a: "Deep-Sea ROV", d: ["Autonomous Bathymetric Buoy", "Pressurized Manned Bathyscaphe", "Subsea Seismic Sonar Array"] },
+      { q: "I have a soft voice and sensors for gentle touch; I never get tired of repeating reminders, watching for sudden falls, or keeping lonely seniors company at home. Who am I?", vi: "Tôi có giọng nói nhẹ nhàng và cảm biến chạm tinh tế; không bao giờ mệt khi nhắc lịch, canh chừng cú ngã bất ngờ hay bầu bạn với người già neo đơn.", a: "Elderly Carebot", d: ["Telemedicine Vital Kiosk", "Automated Smart Wheelchair", "Biometric Bedside Monitor"] },
+      { q: "I sit quietly in the corner waiting for a single wake-word, translating your casual voice into commands that orchestrate lights, locks, and temperature across the house. Who am I?", vi: "Tôi nằm yên ở góc phòng chờ một từ đánh thức, biến giọng nói thường ngày của bạn thành mệnh lệnh điều phối đèn, khóa cửa và nhiệt độ khắp ngôi nhà.", a: "Smart Home Voice Assistant", d: ["Programmable HVAC Thermostat", "Ultrasonic Motion Relay", "Acoustic Noise Canceler"] },
+      { q: "Slip me over your eyes and your physical walls vanish—tricking your brain's depth perception into believing you are standing inside a distant 3D boardroom or laboratory. Who am I?", vi: "Đặt tôi lên mắt là bốn bức tường biến mất — đánh lừa thị giác chiều sâu khiến não bạn tin rằng mình đang đứng trong phòng họp hay phòng lab 3D ở xa.", a: "Virtual Reality (VR) Headset", d: ["Augmented Reality (AR) Visor", "Stereoscopic 3D Cinema Glasses", "Holographic Retinal Projector"] },
+      { q: "Born from a teenager's idea after a public water crisis, I use carbon nanotubes to catch invisible toxic heavy metal ions before a single sip is taken. Who am I?", vi: "Ra đời từ ý tưởng của một thiếu niên sau khủng hoảng nguồn nước, tôi dùng ống nano carbon để bắt giữ các ion kim loại nặng độc hại vô hình trước khi bạn kịp uống.", a: "Tethys Lead-Water Sensor", d: ["Reverse-Osmosis Membrane Filter", "Ultraviolet Water Sterilizer", "Ultrasonic Pipe Leak Detector"] },
+      { q: "I replaced the alarm clock, camera, map, wallet, and library by shrinking billions of transistors into a glass slab that people touch over a hundred times a day. Who am I?", vi: "Tôi thay thế đồng hồ báo thức, máy ảnh, bản đồ, ví tiền và thư viện bằng cách thu nhỏ hàng tỷ bóng bán dẫn vào tấm kính được chạm hơn trăm lần mỗi ngày.", a: "Smartphone", d: ["Ultrabook Convertible Laptop", "E-Ink Digital Reader", "Pocket Micro-Projector"] },
+      { q: "I measure the exact distance between your pupils, cheekbones, and jawline in milliseconds—turning your biological geometry into an invisible passkey. Who am I?", vi: "Tôi đo chính xác khoảng cách giữa hai đồng tử, gò má và xương hàm trong vài mili-giây — biến hình học khuôn mặt thành chiếc chìa khóa vô hình.", a: "Facial Recognition System", d: ["Retinal Vascular Scanner", "Capacitive Fingerprint Reader", "Thermal Infrared Camera"] },
+      { q: "With four spinning rotors and an onboard barometer, I bypass washed-out mountain roads to drop emergency blood packs from the sky. Who am I?", vi: "Với bốn cánh quạt quay tít và khí áp kế, tôi vượt qua những con đường núi sạt lở để thả túi máu cấp cứu từ bầu trời.", a: "Unmanned Delivery Drone", d: ["Autonomous Glider Aircraft", "High-Altitude Weather Balloon", "Gyro-Stabilized Radio Copter"] },
+      { q: "I stand guard at invisible digital borders, scrambling your private data into mathematical ciphers so thieves only see meaningless noise. Who am I?", vi: "Tôi canh gác ở biên giới số vô hình, xáo trộn dữ liệu riêng tư thành mật mã toán học để kẻ trộm chỉ thấy những ký tự vô nghĩa.", a: "Cybersecurity & Encryption", d: ["Content Delivery Network (CDN)", "Distributed Cloud Storage", "Network Packet Router"] },
+      { q: "Algorithms can grade ten thousand tests in a second, yet they still cannot replicate my encouraging smile, moral guidance, or ability to inspire a struggling student. Who am I?", vi: "Thuật toán chấm mười ngàn bài thi trong một giây, nhưng vẫn không thể sao chép nụ cười khích lệ, sự dẫn dắt đạo đức và khả năng truyền cảm hứng của tôi.", a: "A Human Teacher", d: ["Adaptive AI Tutoring System", "Automated Essay Evaluator", "Virtual Avatar Lecturer"] },
+      { q: "Falling perpetually around the planet at 28,000 km/h without ever touching the ground, I synchronize atomic time and beam connectivity to oceans and deserts. Who am I?", vi: "Rơi liên tục quanh hành tinh ở vận tốc 28.000 km/h mà không bao giờ chạm đất, tôi đồng bộ thời gian nguyên tử và phủ sóng kết nối tới đại dương và sa mạc.", a: "Orbital Satellite", d: ["Stratospheric Relay Tower", "Transoceanic Fiber Cable", "Ionospheric Radar Array"] },
+      { q: "I have no pistons, spark plugs, or exhaust pipe, yet I convert stored lithium-ion chemical energy into instant torque on city streets. Who am I?", vi: "Tôi không có pít-tông, bugi hay ống xả, nhưng biến năng lượng hóa học trong pin lithium-ion thành lực kéo tức thì trên đường phố.", a: "Battery Electric Vehicle (EV)", d: ["Compressed Natural Gas Vehicle", "Biodiesel Hybrid Bus", "Synthetic E-Fuel Engine"] },
+      { q: "Made of doped silicon wafers, I silently knock electrons loose whenever photons from 150 million kilometers away strike my dark glass surface. Who am I?", vi: "Làm từ các tấm silicon pha tạp, tôi âm thầm giải phóng electron mỗi khi các hạt ánh sáng từ cách 150 triệu km đập vào mặt kính sẫm màu.", a: "Photovoltaic Solar Panel", d: ["Parabolic Thermal Collector", "Geothermal Heat Exchanger", "Piezoelectric Floor Tile"] },
+      { q: "I erase the distance between a rural patient and a specialist surgeon through encrypted high-definition streams and remote diagnostic sensors. Who am I?", vi: "Tôi xóa nhòa khoảng cách giữa bệnh nhân vùng xa và bác sĩ chuyên khoa qua luồng truyền hình mã hóa và cảm biến chẩn đoán từ xa.", a: "Telemedicine Platform", d: ["Automated Pharmacy Dispenser", "Digital Radiology Archive", "Electronic Triage Wristband"] },
+      { q: "Pressed gently against your radial artery day and night, I shine green LED light through your skin to read your pulse, blood oxygen, and sleep cycles. Who am I?", vi: "Áp nhẹ lên cổ tay ngày đêm, tôi chiếu ánh sáng LED xanh qua da để đọc nhịp mạch, oxy trong máu và chu kỳ giấc ngủ của bạn.", a: "Biometric Smartwatch", d: ["Implantable Pacemaker", "Portable Ultrasound Probe", "Infrared Forehead Thermometer"] },
+      { q: "Bolted to the factory floor behind safety cages, I repeat the exact same sub-millimeter weld ten thousand times a week without a coffee break. Who am I?", vi: "Bắt chặt xuống sàn nhà máy sau lồng bảo vệ, tôi lặp lại mối hàn chính xác tới phần nhỏ của milimet mười ngàn lần mỗi tuần không cần nghỉ giải lao.", a: "Heavy Industrial Robot", d: ["Human-Safe Collaborative Cobot", "Computer Numerical Control Lathe", "Pneumatic Sorting Conveyor"] },
+      { q: "With a quick cryptographic handshake through a square matrix of black dots or a near-field radio tap, I move money between banks without a single coin changing hands. Who am I?", vi: "Chỉ bằng cái bắt tay mật mã qua ma trận ô vuông đen trắng hoặc cú chạm sóng vô tuyến tầm ngắn, tôi chuyển tiền giữa các ngân hàng không cần một đồng xu nào.", a: "Contactless Mobile Payment", d: ["Magnetic Stripe Credit Card", "Automated Clearing House Wire", "Hardware Crypto Cold Wallet"] },
+      { q: "Your files are not inside your laptop at all—they live inside massive cooled server halls hundreds of miles away, ready to appear on any screen you log into. Who am I?", vi: "Tài liệu của bạn thực ra chẳng nằm trong laptop — chúng sống trong những dãy máy chủ làm mát cách hàng trăm dặm, sẵn sàng hiện ra trên bất kỳ màn hình nào bạn đăng nhập.", a: "Cloud Computing Infrastructure", d: ["Local Network Attached Storage", "Solid-State Flash Array", "Peer-to-Peer Intranet"] },
+      { q: "Instead of carving material away from a solid block, I build complex shapes from nothing—melting or curing one razor-thin cross-section atop another. Who am I?", vi: "Thay vì gọt đẽo từ một khối đặc, tôi tạo nên hình khối phức tạp từ hư không — nung chảy hoặc đông cứng từng lát cắt mỏng chồng lên nhau.", a: "Additive 3D Printer", d: ["Five-Axis CNC Milling Machine", "Industrial Injection Molder", "High-Pressure Waterjet Cutter"] },
+      { q: "I read the microscopic valleys and ridges on your skin that formed before you were born and never change for the rest of your life. Who am I?", vi: "Tôi đọc những đường vân siêu nhỏ trên da hình thành từ trước khi bạn chào đời và không bao giờ thay đổi suốt cuộc đời.", a: "Ultrasonic Fingerprint Scanner", d: ["Optical Voiceprint Analyzer", "Facial Contour Mapper", "Behavioral Keystroke Tracker"] },
+      { q: "Standing taller than a thirty-story building, my aerodynamic blades catch invisible moving air currents to spin a generator inside a high nacelle. Who am I?", vi: "Cao hơn cả tòa nhà ba mươi tầng, những cánh quạt khí động học của tôi đón luồng khí chuyển động vô hình để quay máy phát điện trên đỉnh trụ.", a: "Offshore Wind Turbine", d: ["Tidal Barrage Generator", "Pumped-Storage Hydro Turbine", "Biomass Steam Boiler"] },
+      { q: "I race at over 450 km/h without a single wheel touching steel—floating on an invisible cushion of opposing electromagnetic poles. Who am I?", vi: "Tôi lao đi hơn 450 km/h mà không một bánh xe nào chạm ray thép — lơ lửng trên lớp đệm vô hình của các cực điện từ ngược dấu.", a: "Maglev (Magnetic Levitation) Train", d: ["Pantograph Bullet Train", "Hyperloop Vacuum Pod", "Regenerative Electric Tram"] },
+      { q: "I give a digital voice and IP address to silent everyday objects—letting your fridge, streetlamp, soil moisture probe, and factory valve talk to each other. Who am I?", vi: "Tôi trao tiếng nói số và địa chỉ IP cho những đồ vật vô tri — để tủ lạnh, đèn đường, đầu dò độ ẩm đất và van nhà máy tự trò chuyện với nhau.", a: "Internet of Things (IoT)", d: ["Software-Defined Wide Area Network", "Edge Graphics Rendering", "Relational Database Cluster"] },
+      { q: "Slip me into your ear at a foreign airport and I turn a stranger's unfamiliar sentences into your native tongue almost before they finish speaking. Who am I?", vi: "Đeo tôi vào tai ở sân bay nước ngoài, tôi biến câu nói xa lạ của người đối diện thành tiếng mẹ đẻ của bạn gần như ngay khi họ vừa dứt lời.", a: "Real-Time AI Earbud Translator", d: ["Bone-Conduction Hearing Aid", "Active Noise-Canceling Headset", "Digital Voice Transcriber"] },
+      { q: "Unlike headsets that blind you to the real room, my transparent lenses layer glowing navigation arrows and live data directly over the street in front of you. Who am I?", vi: "Khác với chiếc kính che kín tầm nhìn, tròng kính trong suốt của tôi phủ mũi tên chỉ đường và dữ liệu phát sáng đè lên chính con phố thật trước mắt bạn.", a: "Augmented Reality (AR) Glasses", d: ["Virtual Reality (VR) Goggles", "Polarized Photochromic Lenses", "Monocular Thermal Scope"] },
+      { q: "Using multispectral cameras from above the canopy, I spot crop stress days before human eyes can see a yellow leaf, spraying nutrients only on the exact square meter needed. Who am I?", vi: "Dùng camera đa phổ từ trên tán cây, tôi phát hiện cây thiếu chất trước mắt người nhiều ngày và chỉ phun dinh dưỡng đúng từng mét vuông cần thiết.", a: "Precision Agricultural Drone", d: ["Automated Center-Pivot Irrigator", "Hydroponic Nutrient Pump", "Satellite Weather Altimeter"] },
+      { q: "Built with force-limiting joints for Industry 5.0, I stop instantly if I brush against a human arm—working shoulder-to-shoulder with artisans rather than behind a fence. Who am I?", vi: "Được chế tạo với khớp giới hạn lực cho Công nghiệp 5.0, tôi dừng ngay lập tức nếu chạm nhẹ vào tay người — làm việc kề vai sát cánh cùng thợ lành nghề thay vì đứng sau hàng rào sắt.", a: "Collaborative Robot (Industry 5.0)", d: ["Caged High-Speed Stamping Arm", "Autonomous Forklift AGV", "Hydraulic Demolition Manipulator"] },
+      { q: "By comparing the nanosecond arrival delay of radio signals from at least four orbiting atomic clocks, I pinpoint your exact latitude, longitude, and altitude anywhere on Earth. Who am I?", vi: "Bằng cách so sánh độ trễ nano-giây của tín hiệu vô tuyến từ ít nhất bốn đồng hồ nguyên tử trên quỹ đạo, tôi xác định chính xác kinh độ, vĩ độ và độ cao của bạn.", a: "Global Positioning System (GPS)", d: ["Inertial Gyroscope Navigator", "Cellular Triangulation Beacon", "Doppler Weather Radar"] },
+      { q: "Filtering out the slightest tremor in a surgeon's hand, my wristed micro-instruments tie sutures thinner than a human hair through a keyhole incision. Who am I?", vi: "Triệt tiêu từng rung động nhỏ nhất của bàn tay bác sĩ, các vi dụng cụ linh hoạt của tôi khâu những sợi chỉ mảnh hơn sợi tóc qua vết mổ nhỏ như lỗ khóa.", a: "Robotic-Assisted Surgical System", d: ["Automated Anesthesia Pump", "Endoscopic Fiber Camera", "Laser Tissue Ablator"] },
+      { q: "Communicating with your car's battery management chip, I negotiate voltage and pump kilowatts of clean power while your vehicle rests in a parking bay. Who am I?", vi: "Giao tiếp với chip quản lý pin trên xe, tôi tự điều chỉnh điện áp và nạp hàng kilowatt năng lượng sạch trong lúc xe đỗ tại bãi.", a: "Smart EV Charging Station", d: ["Regenerative Braking Inverter", "Grid-Scale Transformer Substation", "Hydrogen Fuel-Cell Compressor"] },
+      { q: "No central bank prints me and no vault holds me; thousands of independent computers verify my cryptographic chain of blocks so no single transaction can be forged. Who am I?", vi: "Không ngân hàng trung ương nào in ra tôi và không kho bạc nào cất giữ tôi; hàng ngàn máy tính độc lập xác thực chuỗi khối mật mã để không giao dịch nào bị làm giả.", a: "Cryptocurrency & Blockchain", d: ["Centralized Digital Banking Ledger", "Encrypted Wire Transfer Protocol", "Tokenized Loyalty Points"] },
+      { q: "Using LiDAR spinning on my back, I map every chair leg in your living room, sweep up dust along the baseboards, and dock myself when my battery runs low. Who am I?", vi: "Dùng cảm biến LiDAR xoay trên lưng, tôi vẽ bản đồ từng chân ghế trong phòng khách, gom sạch bụi dọc chân tường rồi tự quay về trạm khi sắp cạn pin.", a: "Autonomous Robot Vacuum", d: ["Ultrasonic Air Humidifier", "HEPA Smart Air Purifier", "Automated Window Wiper"] },
+      { q: "I am the silent nervous system of smart buildings—detecting infrared body heat, carbon dioxide, or ambient light so no kilowatt of electricity is wasted on an empty room. Who am I?", vi: "Tôi là hệ thần kinh thầm lặng của tòa nhà thông minh — nhận biết thân nhiệt hồng ngoại, khí CO2 hay ánh sáng để không một kilowatt điện nào lãng phí cho căn phòng trống.", a: "Smart Environmental IoT Sensor", d: ["Mechanical Bimetallic Thermostat", "Manual Circuit Breaker Panel", "Analog Photoelectric Switch"] },
+      { q: "I turn a bedroom anywhere on Earth into a lecture hall, streaming interactive lessons, adaptive quizzes, and peer forums across borders at any hour. Who am I?", vi: "Tôi biến căn phòng nhỏ ở bất cứ đâu trên Trái Đất thành giảng đường, truyền tải bài học tương tác, bài kiểm tra thích ứng và diễn đàn học tập xuyên biên giới.", a: "Global E-Learning Platform", d: ["Static Digital PDF Repository", "Local Campus Intranet Portal", "Automated Plagiarism Checker"] },
+      { q: "By crunching millions of barometric, seismic, and ocean-buoy readings per second, I sound the alarm hours before a tsunami or super-typhoon strikes the coast. Who am I?", vi: "Bằng cách xử lý hàng triệu dữ liệu áp suất, địa chấn và phao biển mỗi giây, tôi gióng hồi chuông cảnh báo nhiều giờ trước khi sóng thần hay siêu bão đổ bộ.", a: "AI Disaster Early-Warning System", d: ["Conventional Barometer Station", "Geostationary TV Broadcast Link", "Emergency Siren Loudspeaker"] },
+      { q: "Designed for Industry 5.0, I treat waste as a design flaw—capturing exhaust heat, purifying process water, and feeding recycled materials back into zero-emission production. Who am I?", vi: "Được thiết kế cho Công nghiệp 5.0, tôi coi rác thải là một lỗi thiết kế — thu hồi nhiệt thừa, lọc sạch nước sản xuất và đưa vật liệu tái chế quay lại vòng tuần hoàn không phát thải.", a: "Circular Zero-Waste Green Factory", d: ["High-Output Mass Assembly Plant", "Automated Coal-Fired Foundry", "Single-Use Packaging Line"] },
+      { q: "Compressing live camera feeds and spatial audio across continents in milliseconds, I let global teams read each other's facial expressions without boarding an airplane. Who am I?", vi: "Nén hình ảnh trực tiếp và âm thanh không gian xuyên lục địa trong vài mili-giây, tôi giúp các đội nhóm toàn cầu nhìn rõ biểu cảm của nhau mà không cần lên máy bay.", a: "Real-Time Video Conferencing", d: ["Asynchronous Voice Messaging", "Encrypted File Transfer Protocol", "Remote Desktop Terminal"] },
+      { q: "I am the fragile barrier between your digital identity and impostors—strongest when I combine something you know, something you hold, and something you biologically are. Who am I?", vi: "Tôi là rào chắn bảo vệ danh tính số của bạn trước kẻ mạo danh — mạnh nhất khi kết hợp thứ bạn nhớ, thiết bị bạn cầm và đặc điểm sinh trắc học của chính bạn.", a: "Multi-Factor Authentication & Passkey", d: ["Public Profile Handle", "Browser Session Cookie", "Static IP Address"] }
+    ];
+
+    let scores = [0, 0, 0, 0, 0, 0, 0];
+    // Per-team lifelines: 50:50 x2, Poll x1, Hint x1, Swap x1
+    let lifelines = Array.from({ length: 7 }, () => ({ f50: 2, poll: 1, hint: 1, swap: 1 }));
+    let done = new Set();
+    let activeTeam = 0;
+    let currentIdx = 0;
+    let currentOptions = [];
+    let locked = false;
+
+    let bgmEnabled = true;
+    let mcEnabled = true;
+    let qTimeLeft = 20;
+    let qTotalTime = 20;
+    let qTimerId = null;
+    let mainSeconds = 15 * 60;
+    let mainTimerId = null;
+
+    // Web Audio API (Millionaire suspense loop + SFX)
+    let audioCtx = null;
+    let bgmTimer = null;
+    function getAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+    function playTone(freq, dur, type = "sine", vol = 0.14, delay = 0) {
+      if (!bgmEnabled) return;
+      const ctx = getAudio();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + Math.max(0.03, dur));
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + Math.max(0.03, dur));
+    }
+    function startSuspenseLoop() {
+      stopSuspenseLoop();
+      if (!bgmEnabled) return;
+      let step = 0;
+      const bass = [110, 110, 130.8, 123.5]; // A2 - A2 - C3 - B2 Millionaire-style tension
+      bgmTimer = setInterval(() => {
+        if (!bgmEnabled || locked) return;
+        playTone(bass[step % bass.length], 0.35, "triangle", 0.06, 0);
+        if (step % 2 === 0) playTone(440, 0.08, "sine", 0.025, 0.15);
+        step++;
+      }, 550);
+    }
+    function stopSuspenseLoop() {
+      if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+    }
+
+    const sfx = {
+      lockIn: () => { playTone(196, 0.18, "triangle", 0.16, 0); playTone(233, 0.22, "triangle", 0.16, 0.2); playTone(261, 0.25, "triangle", 0.16, 0.42); },
+      win: () => {
+        playTone(523, 0.12, "triangle", 0.2, 0);
+        playTone(659, 0.12, "triangle", 0.2, 0.1);
+        playTone(784, 0.12, "triangle", 0.2, 0.2);
+        playTone(1046, 0.38, "triangle", 0.24, 0.3);
+      },
+      wrong: () => { playTone(220, 0.22, "sawtooth", 0.15, 0); playTone(147, 0.4, "sawtooth", 0.16, 0.2); },
+      tick: () => playTone(880, 0.05, "sine", 0.1, 0),
+      lifeline: () => { playTone(659, 0.1, "sine", 0.15, 0); playTone(987, 0.18, "sine", 0.16, 0.1); }
+    };
+
+    // Real MP3 TTS (/api/tts Google Translate Voice) with speechSynthesis fallback
+    let activeAudio = null;
+    let speechSeqId = 0;
+
+    function stopSpeaking() {
+      speechSeqId++;
+      if (activeAudio) {
+        try { activeAudio.pause(); activeAudio.src = ""; } catch (e) {}
+        activeAudio = null;
+      }
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    function playSingleTTS(lang, text) {
+      return new Promise(resolve => {
+        if (!mcEnabled || !text) return resolve();
+        const mySeq = speechSeqId;
+        const url = `/api/tts?lang=${encodeURIComponent(lang)}&text=${encodeURIComponent(text)}`;
+        const aud = new Audio(url);
+        activeAudio = aud;
+        let finished = false;
+        const doneFn = () => {
+          if (finished) return;
+          finished = true;
+          resolve();
+        };
+        aud.onended = doneFn;
+        aud.onerror = () => {
+          if (mySeq !== speechSeqId || !mcEnabled) return doneFn();
+          // Fallback to browser speechSynthesis
+          if ("speechSynthesis" in window) {
+            try {
+              const u = new SpeechSynthesisUtterance(text);
+              u.lang = lang === "vi" ? "vi-VN" : "en-US";
+              u.rate = lang === "vi" ? 1.0 : 0.94;
+              u.onend = doneFn;
+              u.onerror = doneFn;
+              window._keepUtterance = u;
+              window.speechSynthesis.speak(u);
+              return;
+            } catch (e) {}
+          }
+          doneFn();
+        };
+        aud.play().catch(() => aud.onerror());
+      });
+    }
+
+    async function speakMC(enText, viText = "", onDone = null) {
+      stopSpeaking();
+      if (!mcEnabled) {
+        if (onDone) onDone();
+        return;
+      }
+      const mySeq = speechSeqId;
+      if (enText) await playSingleTTS("en", enText);
+      if (mySeq !== speechSeqId) return;
+      if (viText && mcEnabled) await playSingleTTS("vi", viText);
+      if (mySeq !== speechSeqId) return;
+      if (onDone) onDone();
+    }
+
+    function cleanEnglishLabel(str) {
+      return str.replace(/\s*\([^)]*\)/g, "").trim();
+    }
+
+    function readCurrentQuestion(startTimerAfter = true) {
+      const q = QUESTIONS[currentIdx];
+      const opts = ["A", "B", "C", "D"].map((l, i) => `${l}: ${cleanEnglishLabel(currentOptions[i])}`).join(". ");
+      if (startTimerAfter && !locked) {
+        clearInterval(qTimerId);
+        document.getElementById("qTimerText").textContent = "🎙️ Đang đọc...";
+      }
+      speakMC(
+        `Question ${currentIdx + 1} for Group ${activeTeam + 1}. ${q.q} ${opts}`,
+        `Câu hỏi số ${currentIdx + 1} dành cho Nhóm ${activeTeam + 1}. ${q.vi}`,
+        () => {
+          if (startTimerAfter && !locked) startQTimer(20);
+        }
+      );
+    }
+
+    function toggleBgm() {
+      bgmEnabled = !bgmEnabled;
+      document.getElementById("bgmBtn").textContent = bgmEnabled ? "🎵 Nhạc nền: BẬT" : "🔇 Nhạc nền: TẮT";
+      if (bgmEnabled && !locked) startSuspenseLoop();
+      else stopSuspenseLoop();
+    }
+
+    function toggleMc() {
+      mcEnabled = !mcEnabled;
+      document.getElementById("mcBtn").textContent = mcEnabled ? "🎙️ MC (EN): BẬT" : "🔇 MC (EN): TẮT";
+      if (!mcEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function formatMoney(v) { return v.toLocaleString("vi-VN") + "đ"; }
+    function getPrize(idx) {
+      if (idx < 14) return 200000;
+      if (idx < 28) return 500000;
+      return 1000000;
+    }
+
+    function toggleMainClock() {
+      const btn = document.getElementById("mainClockBtn");
+      if (mainTimerId) {
+        clearInterval(mainTimerId); mainTimerId = null; btn.textContent = "Tiếp tục";
+      } else {
+        btn.textContent = "Tạm dừng";
+        mainTimerId = setInterval(() => {
+          if (mainSeconds > 0) {
+            mainSeconds--;
+            const m = String(Math.floor(mainSeconds / 60)).padStart(2, "0");
+            const s = String(mainSeconds % 60).padStart(2, "0");
+            document.getElementById("mainClock").textContent = `${m}:${s}`;
+          } else {
+            clearInterval(mainTimerId); mainTimerId = null; sfx.wrong();
+          }
+        }, 1000);
+      }
+    }
+
+    let gameStarted = false;
+    let pollSyncTimer = null;
+    let helperTeam = null;
+
+    function renderTeams() {
+      const grid = document.getElementById("teamsGrid");
+      grid.innerHTML = "";
+      scores.forEach((sc, i) => {
+        const card = document.createElement("div");
+        card.className = "team-card" + (i === activeTeam ? " active" : "");
+        card.onclick = () => {
+          activeTeam = i;
+          updateTurnUI();
+          renderTeams();
+          updateLifelineButtons();
+          if (gameStarted && !locked) readCurrentQuestion();
+        };
+        card.innerHTML = `
+          <div class="team-name">Nhóm ${i + 1}</div>
+          <div class="team-score ${sc < 0 ? 'negative' : ''}">${formatMoney(sc)}</div>
+          <div class="team-btns" onclick="event.stopPropagation()">
+            <button class="mini-btn mini-plus" onclick="changeScore(${i}, 200000)">+200k</button>
+            <button class="mini-btn mini-minus" onclick="changeScore(${i}, -100000)">-100k</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function updateTurnUI() {
+      document.getElementById("turnBadge").textContent = `Lượt chơi: Nhóm ${activeTeam + 1}`;
+    }
+
+    function updateLifelineButtons() {
+      const lf = lifelines[activeTeam];
+      const b50 = document.getElementById("life5050");
+      const bPoll = document.getElementById("lifePoll");
+      const bHint = document.getElementById("lifeHint");
+      const bSwap = document.getElementById("lifeSwap");
+      b50.textContent = `50:50 (Còn: ${lf.f50})`; b50.disabled = lf.f50 <= 0;
+      bPoll.textContent = `👥 Khán giả (Còn: ${lf.poll})`; bPoll.disabled = lf.poll <= 0;
+      bHint.textContent = `📞 Người thân (Còn: ${lf.hint})`; bHint.disabled = lf.hint <= 0;
+      bSwap.textContent = `🔄 Đổi câu (Còn: ${lf.swap})`; bSwap.disabled = lf.swap <= 0;
+    }
+
+    function changeScore(i, delta) {
+      scores[i] += delta; // Allows negative scores!
+      if (delta > 0) sfx.win(); else sfx.wrong();
+      renderTeams();
+    }
+
+    function nextTurn() {
+      activeTeam = (activeTeam + 1) % 7;
+      updateTurnUI();
+      renderTeams();
+      updateLifelineButtons();
+      if (gameStarted && !locked) readCurrentQuestion();
+    }
+
+    function renderLadder() {
+      const pills = document.getElementById("qPills");
+      pills.innerHTML = "";
+      QUESTIONS.forEach((_, idx) => {
+        const b = document.createElement("button");
+        const isDone = done.has(idx);
+        b.className = "q-pill" + (isDone ? " done" : idx === currentIdx ? " current" : "");
+        b.textContent = idx + 1;
+        b.disabled = isDone;
+        if (!isDone) {
+          b.onclick = () => loadQuestion(idx);
+        }
+        pills.appendChild(b);
+      });
+    }
+
+    function loadQuestion(idx) {
+      currentIdx = idx;
+      locked = false;
+      helperTeam = null;
+      updateTurnUI();
+      const prize = getPrize(idx);
+      const penalty = prize / 2;
+      document.getElementById("prizeBadge").textContent = `Câu #${idx + 1} · Đúng +${formatMoney(prize)} / Sai -${formatMoney(penalty)}`;
+      document.getElementById("questionEn").textContent = QUESTIONS[idx].q;
+      document.getElementById("questionVi").textContent = QUESTIONS[idx].vi;
+      const assist = document.getElementById("assistPanel");
+      assist.classList.remove("visible");
+      assist.textContent = "";
+
+      updateLifelineButtons();
+
+      const correct = QUESTIONS[idx].a;
+      currentOptions = [correct, ...QUESTIONS[idx].d].sort(() => Math.random() - 0.5);
+
+      const grid = document.getElementById("optionsGrid");
+      grid.innerHTML = "";
+      ["A", "B", "C", "D"].forEach((lbl, i) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.id = `opt-${i}`;
+        btn.innerHTML = `<span class="lbl">◆ ${lbl}:</span><span>${currentOptions[i]}</span>`;
+        btn.onclick = () => selectOption(i);
+        grid.appendChild(btn);
+      });
+
+      renderLadder();
+      startSuspenseLoop();
+      if (pollSyncTimer) { clearInterval(pollSyncTimer); pollSyncTimer = null; }
+      if (gameStarted) {
+        readCurrentQuestion(true);
+      } else {
+        startQTimer(20);
+      }
+    }
+
+    function startQTimer(sec) {
+      clearInterval(qTimerId);
+      qTotalTime = sec; qTimeLeft = sec;
+      updateQTimerUI();
+      qTimerId = setInterval(() => {
+        qTimeLeft--;
+        updateQTimerUI();
+        if (qTimeLeft > 0 && qTimeLeft <= 5) sfx.tick();
+        if (qTimeLeft <= 0) {
+          clearInterval(qTimerId);
+          document.getElementById("qTimerText").textContent = "⏰ Hết giờ!";
+          sfx.wrong();
+        }
+      }, 1000);
+    }
+
+    function addTenSeconds() {
+      qTimeLeft += 10;
+      if (qTimeLeft > qTotalTime) qTotalTime = qTimeLeft;
+      updateQTimerUI();
+    }
+
+    function updateQTimerUI() {
+      const badge = document.getElementById("qTimerBadge");
+      document.getElementById("qTimerText").textContent = `⏱ ${qTimeLeft}s`;
+      badge.classList.toggle("danger", qTimeLeft <= 5);
+      document.getElementById("timerBar").style.width = `${Math.max(0, (qTimeLeft / qTotalTime) * 100)}%`;
+    }
+
+    function buildExplanation(qObj) {
+      let body = qObj.q.replace(/\s*Who am I\?/i, "").trim();
+      body = body.replace(/^I am\b/i, "it is").replace(/^I\b/i, "it").replace(/\bmy\b/gi, "its").replace(/\bme\b/gi, "it");
+      return `The correct answer is ${cleanEnglishLabel(qObj.a)} because ${body}`;
+    }
+
+    function selectOption(optIdx) {
+      if (locked) return;
+      locked = true;
+      clearInterval(qTimerId);
+      stopSuspenseLoop();
+      const chosenBtn = document.getElementById(`opt-${optIdx}`);
+      chosenBtn.classList.add("pending");
+      sfx.lockIn();
+      const letter = ["A", "B", "C", "D"][optIdx];
+      const scoringTeam = helperTeam !== null ? helperTeam : activeTeam;
+      const teamLabel = helperTeam !== null
+        ? `Nhóm ${scoringTeam + 1} (trả lời hộ Nhóm ${activeTeam + 1})`
+        : `Nhóm ${scoringTeam + 1}`;
+      speakMC(
+        `Group ${scoringTeam + 1} locked in ${letter}. Final answer?`,
+        `Câu trả lời cuối cùng của ${teamLabel} là phương án ${letter}!`
+      );
+
+      setTimeout(() => {
+        chosenBtn.classList.remove("pending");
+        const qObj = QUESTIONS[currentIdx];
+        const correct = qObj.a;
+        const prize = getPrize(currentIdx);
+        const penalty = prize / 2;
+        const assist = document.getElementById("assistPanel");
+        done.add(currentIdx);
+        if (currentOptions[optIdx] === correct) {
+          chosenBtn.classList.add("correct");
+          scores[scoringTeam] += prize;
+          sfx.win();
+          launchConfetti();
+          assist.innerHTML = `✅ <strong style="color:#86efac">CORRECT!</strong> +${formatMoney(prize)} cộng cho <strong>${teamLabel}</strong> — <strong>${correct}</strong>`;
+          assist.classList.add("visible");
+          speakMC(
+            `Correct! Well done Group ${scoringTeam + 1}! That is ${cleanEnglishLabel(correct)}.`,
+            `Đó là câu trả lời hoàn toàn chính xác! Xin chúc mừng ${teamLabel} nhận thêm ${formatMoney(prize)}!`
+          );
+        } else {
+          chosenBtn.classList.add("wrong");
+          scores[scoringTeam] -= penalty;
+          const rightIdx = currentOptions.indexOf(correct);
+          const rightLetter = ["A", "B", "C", "D"][rightIdx];
+          document.getElementById(`opt-${rightIdx}`).classList.add("correct");
+          sfx.wrong();
+          const enExp = buildExplanation(qObj);
+          assist.innerHTML = `❌ <strong style="color:#fca5a5">INCORRECT (-${formatMoney(penalty)} cho ${teamLabel})!</strong> Answer: <strong>${rightLetter}. ${correct}</strong><br><span style="color:#fde68a">💡 Explanation: ${enExp}</span><br><span style="color:#bae6fd">(${qObj.vi})</span>`;
+          assist.classList.add("visible");
+          speakMC(
+            `Sorry, that is incorrect! ${enExp}`,
+            `Rất tiếc, chưa chính xác! Đáp án đúng là ${rightLetter}. ${qObj.vi}`
+          );
+        }
+        renderTeams();
+        renderLadder();
+      }, 1300);
+    }
+
+    function use5050() {
+      if (locked || lifelines[activeTeam].f50 <= 0) return;
+      lifelines[activeTeam].f50--;
+      updateLifelineButtons();
+      sfx.lifeline();
+      const correct = QUESTIONS[currentIdx].a;
+      const wrongIndices = currentOptions.map((val, i) => val !== correct ? i : -1).filter(i => i !== -1);
+      wrongIndices.sort(() => Math.random() - 0.5);
+      document.getElementById(`opt-${wrongIndices[0]}`).classList.add("eliminated");
+      document.getElementById(`opt-${wrongIndices[1]}`).classList.add("eliminated");
+    }
+
+    const STATE_TOPIC = "ge3_nhom8_altp_state_2026";
+    const VOTE_TOPIC = "ge3_nhom8_altp_votes_2026";
+    const UNIVERSAL_VOTE_URL = "https://balinhnguyen63-sys.github.io/ge3-nhom8/";
+
+    let activePollId = "";
+    let seenVoteIds = new Set();
+    let cloudVotes = { A: 0, B: 0, C: 0, D: 0 };
+    let localVotes = { A: 0, B: 0, C: 0, D: 0 };
+    let liveVotes = { A: 0, B: 0, C: 0, D: 0 };
+    let ntfySource = null;
+    let pollCountdownId = null;
+    let pollSecondsLeft = 15;
+
+    function recomputeLiveVotes() {
+      ["A", "B", "C", "D"].forEach(k => {
+        liveVotes[k] = (cloudVotes[k] || 0) + (localVotes[k] || 0);
+      });
+      renderPollBars();
+    }
+
+    function ensureNtfyStream() {
+      if (ntfySource) return;
+      try {
+        ntfySource = new EventSource(`https://ntfy.sh/${VOTE_TOPIC}/sse`);
+        ntfySource.onmessage = (ev) => {
+          try {
+            const outer = JSON.parse(ev.data);
+            if (!outer || !outer.id || seenVoteIds.has(outer.id)) return;
+            const msg = JSON.parse(outer.message || "{}");
+            if (msg.poll_id === activePollId && msg.choice in cloudVotes) {
+              seenVoteIds.add(outer.id);
+              cloudVotes[msg.choice]++;
+              recomputeLiveVotes();
+            }
+          } catch (e) {}
+        };
+      } catch (e) {}
+    }
+
+    function castLiveVote(choice) {
+      if (choice in localVotes) {
+        localVotes[choice]++;
+        recomputeLiveVotes();
+      }
+      fetch("/api/vote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ choice })
+      }).catch(() => {});
+    }
+
+    function renderPollBars() {
+      const box = document.getElementById("pollBarsBox");
+      if (!box) return;
+      const v = liveVotes;
+      const total = (v.A || 0) + (v.B || 0) + (v.C || 0) + (v.D || 0);
+      const labels = ["A", "B", "C", "D"];
+      const colors = ["#38bdf8", "#fbbf24", "#a855f7", "#22c55e"];
+      box.innerHTML = labels.map((k, idx) => {
+        const cnt = v[k] || 0;
+        const pct = total > 0 ? Math.round((cnt / total) * 100) : 0;
+        return `
+          <div style="flex:1;min-width:82px;background:rgba(9,16,43,0.88);border:1.5px solid rgba(203,213,225,0.45);border-radius:12px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;">
+            <div style="font-weight:900;color:#fbbf24;font-size:0.98rem;margin-bottom:4px;">${pct}% <small style="color:#94a3b8;font-size:0.75rem;">(${cnt})</small></div>
+            <div style="width:34px;height:90px;background:rgba(255,255,255,0.07);border-radius:7px;display:flex;align-items:flex-end;overflow:hidden;border:1px solid rgba(255,255,255,0.14);">
+              <div style="width:100%;height:${pct}%;background:linear-gradient(180deg,${colors[idx]},#1e3a8a);transition:height 0.25s ease;"></div>
+            </div>
+            <div style="font-weight:900;color:#fff;font-size:1rem;margin:5px 0 4px;">◆ ${k}</div>
+            <button class="clock-btn" onclick="castLiveVote('${k}')">+1 ${k}</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function simulateStudioPoll() {
+      sfx.lifeline();
+      const correctIdx = currentOptions.indexOf(QUESTIONS[currentIdx].a);
+      const keys = ["A", "B", "C", "D"];
+      let step = 0;
+      const anim = setInterval(() => {
+        step++;
+        keys.forEach((k, i) => {
+          const el = document.getElementById(`opt-${i}`);
+          if (el && el.classList.contains("eliminated")) localVotes[k] = 0;
+          else localVotes[k] = 2 + Math.floor(Math.random() * 12);
+        });
+        if (step >= 10) {
+          clearInterval(anim);
+          keys.forEach((k, i) => {
+            const el = document.getElementById(`opt-${i}`);
+            if (el && el.classList.contains("eliminated")) localVotes[k] = 0;
+            else localVotes[k] = (i === correctIdx) ? (18 + Math.floor(Math.random() * 8)) : (3 + Math.floor(Math.random() * 5));
+          });
+          sfx.win();
+        }
+        recomputeLiveVotes();
+      }, 120);
+    }
+
+    async function refreshPollView() {
+      // 1. Sync local server votes
+      try {
+        const r = await fetch("/api/poll", { cache: "no-store" });
+        if (r.ok) {
+          const d = await r.json();
+          if (d.votes && d.poll_id === activePollId) {
+            ["A", "B", "C", "D"].forEach(k => {
+              if ((d.votes[k] || 0) > localVotes[k]) localVotes[k] = d.votes[k];
+            });
+          }
+        }
+      } catch (e) {}
+
+      // 2. Sync cloud ntfy.sh votes (from 4G/5G/any Wi-Fi phones!)
+      try {
+        const r2 = await fetch(`https://ntfy.sh/${VOTE_TOPIC}/json?poll=1&since=60s`, { cache: "no-store" });
+        if (r2.ok) {
+          const txt = await r2.text();
+          txt.trim().split("\n").filter(Boolean).forEach(line => {
+            try {
+              const ev = JSON.parse(line);
+              if (ev.id && !seenVoteIds.has(ev.id) && ev.message) {
+                const msg = JSON.parse(ev.message);
+                if (msg.poll_id === activePollId && msg.choice in cloudVotes) {
+                  seenVoteIds.add(ev.id);
+                  cloudVotes[msg.choice]++;
+                }
+              }
+            } catch (e) {}
+          });
+        }
+      } catch (e) {}
+
+      recomputeLiveVotes();
+    }
+
+    async function useAudiencePoll() {
+      if (locked || lifelines[activeTeam].poll <= 0) return;
+      lifelines[activeTeam].poll--;
+      updateLifelineButtons();
+      sfx.lifeline();
+
+      // Pause main question timer while audience takes 15s to vote
+      clearInterval(qTimerId);
+      document.getElementById("qTimerText").textContent = "👥 Đang bình chọn 15s...";
+
+      activePollId = `q${currentIdx + 1}_t${activeTeam + 1}_${Date.now()}`;
+      seenVoteIds.clear();
+      cloudVotes = { A: 0, B: 0, C: 0, D: 0 };
+      localVotes = { A: 0, B: 0, C: 0, D: 0 };
+      liveVotes = { A: 0, B: 0, C: 0, D: 0 };
+      ensureNtfyStream();
+
+      const qObj = QUESTIONS[currentIdx];
+      const pollStatePayload = {
+        poll_id: activePollId,
+        q_idx: currentIdx,
+        q_num: currentIdx + 1,
+        team_num: activeTeam + 1,
+        q_en: qObj.q,
+        q_vi: qObj.vi,
+        options: currentOptions,
+        started_at: Date.now()
+      };
+
+      // Publish active question to BOTH Cloud (ntfy.sh) and Local (/api/poll/start)
+      fetch(`https://ntfy.sh/${STATE_TOPIC}`, {
+        method: "POST",
+        body: JSON.stringify(pollStatePayload)
+      }).catch(() => {});
+
+      fetch("/api/poll/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(pollStatePayload)
+      }).catch(() => {});
+
+      const instantVoteUrl = `${UNIVERSAL_VOTE_URL}?pid=${encodeURIComponent(activePollId)}&q=${currentIdx + 1}&t=${activeTeam + 1}&a=${encodeURIComponent(currentOptions[0] || "A")}&b=${encodeURIComponent(currentOptions[1] || "B")}&c=${encodeURIComponent(currentOptions[2] || "C")}&d=${encodeURIComponent(currentOptions[3] || "D")}`;
+      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=165x165&data=${encodeURIComponent(instantVoteUrl)}`;
+      const assist = document.getElementById("assistPanel");
+      assist.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center;text-align:left;">
+          <div style="text-align:center;">
+            <img src="${qrSrc}" alt="QR Vote" style="width:138px;height:138px;border-radius:10px;border:3px solid #fbbf24;background:#fff;padding:5px;display:block;margin:0 auto 6px;" />
+            <a href="${instantVoteUrl}" target="_blank" style="color:#38bdf8;font-weight:900;font-size:0.84rem;text-decoration:underline;display:block;">🔗 balinhnguyen63-sys.github.io/ge3-nhom8</a>
+            <a href="/vote" target="_blank" style="color:#94a3b8;font-size:0.75rem;text-decoration:underline;">(hoặc mở trang bình chọn máy chủ ↗)</a>
+          </div>
+          <div style="flex:1;min-width:295px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <span style="font-size:0.98rem;font-weight:900;color:#fbbf24;">👥 KHÁN GIẢ BÌNH CHỌN: <span id="pollCountdownBadge" style="color:#86efac;">⏱ Còn 15s</span></span>
+              <button class="clock-btn" style="background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#09102b;font-weight:900;padding:5px 11px;font-size:0.8rem;" onclick="simulateStudioPoll()">📊 Khảo sát tự động</button>
+            </div>
+            <div id="pollBarsBox" style="display:flex;gap:8px;justify-content:space-between;text-align:center;"></div>
+          </div>
+        </div>
+      `;
+      assist.classList.add("visible");
+      renderPollBars();
+
+      if (pollSyncTimer) clearInterval(pollSyncTimer);
+      pollSyncTimer = setInterval(refreshPollView, 1000);
+
+      if (pollCountdownId) clearInterval(pollCountdownId);
+      pollSecondsLeft = 15;
+      pollCountdownId = setInterval(() => {
+        pollSecondsLeft--;
+        const b = document.getElementById("pollCountdownBadge");
+        if (pollSecondsLeft > 0) {
+          if (b) b.textContent = `⏱ Còn ${pollSecondsLeft}s`;
+          if (pollSecondsLeft <= 5) sfx.tick();
+        } else {
+          clearInterval(pollCountdownId);
+          pollCountdownId = null;
+          refreshPollView();
+          if (b) {
+            b.style.color = "#fbbf24";
+            b.textContent = "✅ Đã chốt kết quả 15s!";
+          }
+          sfx.win();
+          if (!locked) startQTimer(20);
+        }
+      }, 1000);
+
+      speakMC(
+        `Group ${activeTeam + 1} asked the audience! Everyone has 15 seconds to scan the QR code or open the link and vote A, B, C, or D!`,
+        `Nhóm ${activeTeam + 1} hỏi ý kiến khán giả! Cả lớp có 15 giây để quét mã QR hoặc vào link bình chọn A, B, C hoặc D!`
+      );
+    }
+
+    // Spinning Wheel for "Phone a Friend" -> Selects 1 of the other 6 groups to answer & win points!
+    let wheelAngle = 0;
+    let wheelSpinning = false;
+
+    function drawHelperWheel(candidates, angle) {
+      const canvas = document.getElementById("helperWheelCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = cx - 8;
+      const slice = (Math.PI * 2) / candidates.length;
+      const palette = ["#2563eb", "#7c3aed", "#059669", "#d97706", "#dc2626", "#0891b2"];
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      candidates.forEach((teamIdx, i) => {
+        const a0 = angle + i * slice;
+        const a1 = a0 + slice;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, a0, a1);
+        ctx.closePath();
+        ctx.fillStyle = palette[i % palette.length];
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#fbbf24";
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(a0 + slice / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 14px Segoe UI, sans-serif";
+        ctx.fillText(`Nhóm ${teamIdx + 1}`, r - 14, 5);
+        ctx.restore();
+      });
+
+      // Center hub
+      ctx.beginPath();
+      ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+      ctx.fillStyle = "#09102b";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#fbbf24";
+      ctx.stroke();
+
+      // Pointer at right (0 rad)
+      ctx.beginPath();
+      ctx.moveTo(canvas.width - 2, cy - 11);
+      ctx.lineTo(canvas.width - 22, cy);
+      ctx.lineTo(canvas.width - 2, cy + 11);
+      ctx.closePath();
+      ctx.fillStyle = "#fbbf24";
+      ctx.fill();
+      ctx.strokeStyle = "#09102b";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    function spinHelperWheel() {
+      if (wheelSpinning) return;
+      const candidates = [0, 1, 2, 3, 4, 5, 6].filter(i => i !== activeTeam);
+      wheelSpinning = true;
+      const statusEl = document.getElementById("wheelStatusText");
+      if (statusEl) statusEl.innerHTML = `🎰 <span style="color:#fde68a">Vòng quay đang chọn nhóm trả lời hộ...</span>`;
+
+      const extraSpins = (4 + Math.random() * 3) * Math.PI * 2;
+      const startAngle = wheelAngle;
+      const targetAngle = startAngle + extraSpins;
+      const duration = 2600;
+      const t0 = performance.now();
+      let lastTickSlice = -1;
+      const slice = (Math.PI * 2) / candidates.length;
+
+      function frame(now) {
+        const p = Math.min(1, (now - t0) / duration);
+        const ease = 1 - Math.pow(1 - p, 3);
+        wheelAngle = startAngle + (targetAngle - startAngle) * ease;
+        drawHelperWheel(candidates, wheelAngle);
+
+        const norm = ((Math.PI * 2) - (wheelAngle % (Math.PI * 2))) % (Math.PI * 2);
+        const curSlice = Math.floor(norm / slice) % candidates.length;
+        if (curSlice !== lastTickSlice) {
+          lastTickSlice = curSlice;
+          sfx.tick();
+        }
+
+        if (p < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          wheelSpinning = false;
+          const winnerTeamIdx = candidates[curSlice];
+          helperTeam = winnerTeamIdx;
+          sfx.win();
+          document.getElementById("turnBadge").textContent = `📞 Nhóm ${winnerTeamIdx + 1} trả lời hộ Nhóm ${activeTeam + 1}!`;
+          if (statusEl) {
+            statusEl.innerHTML = `🎯 <strong style="color:#86efac;font-size:1.15rem;">NHÓM ${winnerTeamIdx + 1} ĐƯỢC CHỌN TRẢ LỜI HỘ ĐỂ LẤY ĐIỂM!</strong><br><span style="color:#bae6fd;font-size:0.88rem;">Nếu Nhóm ${winnerTeamIdx + 1} chọn đúng sẽ nhận toàn bộ điểm thưởng câu này!</span>`;
+          }
+          speakMC(
+            `The wheel selected Group ${winnerTeamIdx + 1}! Group ${winnerTeamIdx + 1} will answer this question to win the points!`,
+            `Vòng quay đã chọn Nhóm ${winnerTeamIdx + 1}! Xin mời Nhóm ${winnerTeamIdx + 1} trả lời hộ câu này để lấy điểm về cho nhóm mình!`
+          );
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function useHint() {
+      if (locked || lifelines[activeTeam].hint <= 0) return;
+      lifelines[activeTeam].hint--;
+      updateLifelineButtons();
+      sfx.lifeline();
+      addTenSeconds();
+      addTenSeconds();
+      const candidates = [0, 1, 2, 3, 4, 5, 6].filter(i => i !== activeTeam);
+      const assist = document.getElementById("assistPanel");
+      assist.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:center;text-align:left;">
+          <canvas id="helperWheelCanvas" width="190" height="190" style="background:rgba(4,8,26,0.7);border-radius:50%;border:2px solid #fbbf24;"></canvas>
+          <div style="flex:1;min-width:250px;">
+            <div style="font-size:1.05rem;font-weight:900;color:#fbbf24;margin-bottom:6px;">🎡 VÒNG QUAY GỌI NGƯỜI THÂN (CHỌN 1 TRONG 6 NHÓM CÒN LẠI):</div>
+            <div id="wheelStatusText" style="margin-bottom:10px;font-size:0.96rem;">Bấm quay để chọn ngẫu nhiên 1 nhóm trả lời hộ và lấy điểm câu này!</div>
+            <button class="clock-btn" style="background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#09102b;font-weight:900;padding:8px 18px;font-size:0.92rem;" onclick="spinHelperWheel()">🎰 QUAY CHỌN NHÓM!</button>
+          </div>
+        </div>
+      `;
+      assist.classList.add("visible");
+      drawHelperWheel(candidates, wheelAngle);
+      setTimeout(() => spinHelperWheel(), 250);
+    }
+
+    function useSwap() {
+      if (locked || lifelines[activeTeam].swap <= 0) return;
+      lifelines[activeTeam].swap--;
+      sfx.lifeline();
+      const remaining = QUESTIONS.map((_, i) => i).filter(i => !done.has(i) && i !== currentIdx);
+      const next = remaining.length ? remaining[Math.floor(Math.random() * remaining.length)] : (currentIdx + 1) % QUESTIONS.length;
+      loadQuestion(next);
+    }
+
+    function stealPrize(teamIdx) {
+      const prize = getPrize(currentIdx);
+      scores[teamIdx] += prize;
+      sfx.win();
+      launchConfetti();
+      renderTeams();
+    }
+
+    function nextQuestion() {
+      if (done.size >= QUESTIONS.length) {
+        alert("Đã hoàn thành toàn bộ 40 câu hỏi!");
+        return;
+      }
+      activeTeam = (activeTeam + 1) % 7;
+      updateTurnUI();
+      renderTeams();
+      let nextIdx = (currentIdx + 1) % QUESTIONS.length;
+      let tries = 0;
+      while (done.has(nextIdx) && tries < QUESTIONS.length) {
+        nextIdx = (nextIdx + 1) % QUESTIONS.length;
+        tries++;
+      }
+      loadQuestion(nextIdx);
+    }
+
+    function resetGame() {
+      if (!confirm("Làm lại toàn bộ điểm 7 nhóm, quyền trợ giúp, đồng hồ và 40 câu hỏi?")) return;
+      scores = [0, 0, 0, 0, 0, 0, 0];
+      lifelines = Array.from({ length: 7 }, () => ({ f50: 2, poll: 1, hint: 1, swap: 1 }));
+      done.clear();
+      activeTeam = 0;
+      clearInterval(mainTimerId);
+      mainTimerId = null;
+      mainSeconds = 15 * 60;
+      document.getElementById("mainClock").textContent = "15:00";
+      document.getElementById("mainClockBtn").textContent = "Bắt đầu";
+      updateTurnUI();
+      renderTeams();
+      loadQuestion(0);
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const pieces = Array.from({ length: 75 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 100,
+        vx: (Math.random() - 0.5) * 6,
+        vy: 3 + Math.random() * 5,
+        size: 6 + Math.random() * 6,
+        color: ["#fbbf24", "#38bdf8", "#a855f7", "#22c55e", "#f43f5e"][Math.floor(Math.random() * 5)]
+      }));
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.vx; p.y += p.vy;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size * 0.6);
+        });
+        frames++;
+        if (frames < 75) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    function startShow() {
+      gameStarted = true;
+      document.getElementById("startOverlay").classList.add("hidden");
+      getAudio();
+      sfx.win();
+      toggleMainClock();
+      startSuspenseLoop();
+      readCurrentQuestion();
+    }
+
+    updateTurnUI();
+    renderTeams();
+    loadQuestion(0);
+  </script>
+</body>
+</html>
