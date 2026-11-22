@@ -219,9 +219,101 @@
       box-shadow: 0 0 30px rgba(251, 191, 36, 0.45);
     }
     .lets-play-btn:hover { background: linear-gradient(180deg, #fbbf24, #d97706); color: #090f24; }
+    .btn-winner {
+      background: linear-gradient(90deg, #fbbf24, #f59e0b);
+      color: #090f24; font-weight: 900; padding: 6px 13px; border-radius: 10px;
+      border: 1.5px solid #fef08a; font-size: 0.82rem; box-shadow: 0 0 15px rgba(251,191,36,0.45);
+    }
+    .btn-winner:hover { transform: translateY(-1px) scale(1.03); background: linear-gradient(90deg, #fde047, #fbbf24); }
+    #winnerOverlay {
+      position: fixed; inset: 0; z-index: 9800;
+      background: radial-gradient(circle at center, rgba(16, 30, 84, 0.98) 0%, rgba(2, 5, 18, 0.99) 85%);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 20px; overflow-y: auto;
+    }
+    #winnerOverlay.visible { display: flex; animation: fadeInWin 0.35s ease; }
+    @keyframes fadeInWin { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .win-card {
+      max-width: 960px; width: 100%;
+      background: linear-gradient(180deg, rgba(13, 23, 61, 0.95), rgba(6, 11, 32, 0.98));
+      border: 3px solid var(--gold); border-radius: 26px;
+      padding: 26px 24px; box-shadow: 0 0 55px rgba(251, 191, 36, 0.45);
+    }
+    .win-badge {
+      display: inline-block; background: linear-gradient(90deg, #fbbf24, #f59e0b);
+      color: #090f24; font-weight: 900; font-size: 0.88rem; letter-spacing: 2px;
+      padding: 6px 18px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .win-title {
+      font-size: 2.1rem; font-weight: 900; color: #fff;
+      text-shadow: 0 0 24px rgba(251, 191, 36, 0.75); margin-bottom: 4px;
+    }
+    .win-sub { color: #bae6fd; font-size: 0.96rem; margin-bottom: 22px; }
+    .podium-wrap {
+      display: flex; align-items: flex-end; justify-content: center;
+      gap: 18px; margin-bottom: 22px; flex-wrap: wrap;
+    }
+    .podium-col {
+      flex: 1; min-width: 215px; max-width: 270px;
+      background: rgba(15, 27, 68, 0.92); border-radius: 20px;
+      padding: 18px 14px; display: flex; flex-direction: column; align-items: center;
+      position: relative; transition: transform 0.25s ease;
+    }
+    .podium-col:hover { transform: translateY(-5px); }
+    .podium-col.rank-1 {
+      border: 3px solid #fbbf24;
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.22), rgba(15, 27, 68, 0.96));
+      box-shadow: 0 0 38px rgba(251, 191, 36, 0.5);
+      min-height: 265px; order: 2;
+    }
+    .podium-col.rank-2 {
+      border: 2.5px solid #e2e8f0;
+      background: linear-gradient(180deg, rgba(226, 232, 240, 0.16), rgba(15, 27, 68, 0.95));
+      box-shadow: 0 0 24px rgba(226, 232, 240, 0.28);
+      min-height: 230px; order: 1;
+    }
+    .podium-col.rank-3 {
+      border: 2.5px solid #f97316;
+      background: linear-gradient(180deg, rgba(249, 115, 22, 0.18), rgba(15, 27, 68, 0.95));
+      box-shadow: 0 0 24px rgba(249, 115, 22, 0.28);
+      min-height: 210px; order: 3;
+    }
+    .podium-medal { font-size: 3rem; line-height: 1; margin-bottom: 8px; }
+    .podium-rank-lbl {
+      font-size: 0.85rem; font-weight: 900; letter-spacing: 1.5px;
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .rank-1 .podium-rank-lbl { background: #fbbf24; color: #090f24; }
+    .rank-2 .podium-rank-lbl { background: #e2e8f0; color: #090f24; }
+    .rank-3 .podium-rank-lbl { background: #f97316; color: #fff; }
+    .podium-team { font-size: 1.55rem; font-weight: 900; color: #fff; margin-bottom: 6px; }
+    .podium-score { font-size: 1.32rem; font-weight: 900; color: #fbbf24; margin-bottom: 6px; }
+    .podium-prize-tag { font-size: 0.82rem; color: #86efac; font-weight: 700; }
+    .runners-up-row {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+      margin-bottom: 20px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12);
+    }
+    .runner-pill {
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 7px 14px; border-radius: 12px; font-size: 0.88rem; color: #e2e8f0; font-weight: 700;
+    }
+    .win-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
   </style>
 </head>
 <body>
+  <div id="winnerOverlay">
+    <div class="win-card">
+      <div class="win-badge">★ VTV3 AI LÀ TRIỆU PHÚ · GROUP 8 (GE3 – TT0319) ★</div>
+      <div class="win-title">🏆 CHÚC MỪNG CÁC ĐỘI CHIẾN THẮNG! 🏆</div>
+      <div class="win-sub">CONGRATULATIONS TO OUR TECH MILLIONAIRE CHAMPIONS — INDUSTRY 4.0 &amp; 5.0</div>
+      <div class="podium-wrap" id="podiumWrap"></div>
+      <div class="runners-up-row" id="runnersUpRow"></div>
+      <div class="win-actions">
+        <button class="btn-next" style="padding:11px 24px;font-size:0.95rem;" onclick="celebrateAgain()">🎆 Bắn Pháo Hoa &amp; Đọc Vinh Danh</button>
+        <button class="btn-ghost" style="padding:11px 22px;font-size:0.95rem;border-color:#fbbf24;color:#fbbf24;" onclick="closePodium()">🔙 Quay Lại Bảng Câu Hỏi</button>
+      </div>
+    </div>
+  </div>
   <div id="startOverlay">
     <div class="studio-emblem">
       <div class="ring-top">WHO WANTS TO BE A</div>
@@ -251,6 +343,7 @@
       <button class="btn-ghost" id="mcBtn" onclick="toggleMc()">🎙️ MC (EN): BẬT</button>
       <button class="btn-ghost" onclick="readCurrentQuestion()">🔊 Read Question</button>
       <button class="btn-ghost" onclick="nextTurn()">Đổi lượt ➔</button>
+      <button class="btn-winner" onclick="showPodium()">🏆 Tổng kết Trao giải</button>
       <button class="btn-ghost" onclick="resetGame()">Làm lại</button>
     </div>
   </header>
@@ -538,7 +631,9 @@
             const s = String(mainSeconds % 60).padStart(2, "0");
             document.getElementById("mainClock").textContent = `${m}:${s}`;
           } else {
-            clearInterval(mainTimerId); mainTimerId = null; sfx.wrong();
+            clearInterval(mainTimerId); mainTimerId = null;
+            btn.textContent = "Bắt đầu";
+            showPodium();
           }
         }, 1000);
       }
@@ -1143,7 +1238,7 @@
 
     function nextQuestion() {
       if (done.size >= QUESTIONS.length) {
-        alert("Đã hoàn thành toàn bộ 40 câu hỏi!");
+        showPodium();
         return;
       }
       activeTeam = (activeTeam + 1) % 7;
@@ -1156,6 +1251,82 @@
         tries++;
       }
       loadQuestion(nextIdx);
+    }
+
+    function playChampionFanfare() {
+      playTone(523.25, 0.16, "triangle", 0.22, 0.0);
+      playTone(659.25, 0.16, "triangle", 0.22, 0.16);
+      playTone(783.99, 0.16, "triangle", 0.22, 0.32);
+      playTone(1046.5, 0.45, "triangle", 0.26, 0.48);
+      playTone(783.99, 0.18, "triangle", 0.22, 0.95);
+      playTone(1046.5, 0.65, "triangle", 0.28, 1.15);
+    }
+
+    function getRankedTeams() {
+      return scores
+        .map((sc, idx) => ({ team: idx + 1, score: sc }))
+        .sort((a, b) => b.score - a.score);
+    }
+
+    function showPodium() {
+      clearInterval(qTimerId);
+      const ranked = getRankedTeams();
+      const first = ranked[0];
+      const second = ranked[1];
+      const third = ranked[2];
+      const rest = ranked.slice(3);
+
+      const podiumWrap = document.getElementById("podiumWrap");
+      podiumWrap.innerHTML = `
+        <div class="podium-col rank-2">
+          <div class="podium-medal">🥈</div>
+          <div class="podium-rank-lbl">GIẢI NHÌ · 2ND PLACE</div>
+          <div class="podium-team">NHÓM ${second.team}</div>
+          <div class="podium-score">${formatMoney(second.score)}</div>
+          <div class="podium-prize-tag">✨ Á Quân Công Nghệ</div>
+        </div>
+        <div class="podium-col rank-1">
+          <div class="podium-medal">👑🥇</div>
+          <div class="podium-rank-lbl">QUÁN QUÂN · 1ST PLACE</div>
+          <div class="podium-team">NHÓM ${first.team}</div>
+          <div class="podium-score">${formatMoney(first.score)}</div>
+          <div class="podium-prize-tag">🏆 Triệu Phú Công Nghệ &amp; Thưởng Sticker!</div>
+        </div>
+        <div class="podium-col rank-3">
+          <div class="podium-medal">🥉</div>
+          <div class="podium-rank-lbl">GIẢI BA · 3RD PLACE</div>
+          <div class="podium-team">NHÓM ${third.team}</div>
+          <div class="podium-score">${formatMoney(third.score)}</div>
+          <div class="podium-prize-tag">🎖️ Top 3 Xuất Sắc</div>
+        </div>
+      `;
+
+      const runnersUpRow = document.getElementById("runnersUpRow");
+      runnersUpRow.innerHTML = rest.map((r, i) => `
+        <div class="runner-pill">Hạng ${i + 4}: <strong style="color:#38bdf8;">Nhóm ${r.team}</strong> (${formatMoney(r.score)})</div>
+      `).join("");
+
+      document.getElementById("winnerOverlay").classList.add("visible");
+      celebrateAgain();
+    }
+
+    function celebrateAgain() {
+      playChampionFanfare();
+      launchConfetti();
+      setTimeout(() => launchConfetti(), 700);
+      const ranked = getRankedTeams();
+      const first = ranked[0];
+      const second = ranked[1];
+      const third = ranked[2];
+      speakMC(
+        `Congratulations to our champions! First place goes to Group ${first.team}! Second place is Group ${second.team}, and third place is Group ${third.team}!`,
+        `Xin chúc mừng các đội chiến thắng! Giải Nhất thuộc về Nhóm ${first.team}! Giải Nhì thuộc về Nhóm ${second.team}, và Giải Ba thuộc về Nhóm ${third.team}!`
+      );
+    }
+
+    function closePodium() {
+      document.getElementById("winnerOverlay").classList.remove("visible");
+      stopSpeaking();
     }
 
     function resetGame() {
