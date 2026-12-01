@@ -101,16 +101,7 @@
       background: rgba(56, 189, 248, 0.16); border: 1px solid var(--blue);
       color: var(--blue); padding: 5px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 800;
     }
-    .q-timer {
-      display: flex; align-items: center; gap: 6px;
-      background: rgba(251, 191, 36, 0.14); border: 1px solid var(--gold);
-      color: var(--gold); padding: 5px 13px; border-radius: 999px; font-weight: 800;
-    }
-    .q-timer.danger { background: rgba(239, 68, 68, 0.25); border-color: var(--red); color: #fecaca; animation: pulse 0.55s infinite alternate; }
     @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.06); } }
-
-    .timer-bar-bg { width: 100%; height: 6px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
-    .timer-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--green), var(--gold), var(--red)); transition: width 0.35s linear; }
 
     .lifelines { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
     .life-btn {
@@ -355,12 +346,7 @@
       <div class="arena-top">
         <span class="turn-badge" id="turnBadge">Lượt chơi: Nhóm 1</span>
         <span class="prize-badge" id="prizeBadge">Câu #1 · Đúng +200.000đ / Sai -100.000đ</span>
-        <div class="q-timer" id="qTimerBadge">
-          <span id="qTimerText">⏱ 20s</span>
-          <button class="clock-btn" onclick="addTenSeconds()">+10s</button>
-        </div>
       </div>
-      <div class="timer-bar-bg"><div class="timer-bar-fill" id="timerBar"></div></div>
 
       <div class="lifelines">
         <button class="life-btn" id="life5050" onclick="use5050()"></button>
@@ -460,9 +446,6 @@
 
     let bgmEnabled = true;
     let mcEnabled = true;
-    let qTimeLeft = 20;
-    let qTotalTime = 20;
-    let qTimerId = null;
     let mainSeconds = 15 * 60;
     let mainTimerId = null;
 
@@ -584,19 +567,12 @@
       return str.replace(/\s*\([^)]*\)/g, "").trim();
     }
 
-    function readCurrentQuestion(startTimerAfter = true) {
+    function readCurrentQuestion() {
       const q = QUESTIONS[currentIdx];
       const opts = ["A", "B", "C", "D"].map((l, i) => `${l}: ${cleanEnglishLabel(currentOptions[i])}`).join(". ");
-      if (startTimerAfter && !locked) {
-        clearInterval(qTimerId);
-        document.getElementById("qTimerText").textContent = "🎙️ Đang đọc...";
-      }
       speakMC(
         `Question ${currentIdx + 1} for Group ${activeTeam + 1}. ${q.q} ${opts}`,
-        `Câu hỏi số ${currentIdx + 1} dành cho Nhóm ${activeTeam + 1}. ${q.vi}`,
-        () => {
-          if (startTimerAfter && !locked) startQTimer(20);
-        }
+        `Câu hỏi số ${currentIdx + 1} dành cho Nhóm ${activeTeam + 1}. ${q.vi}`
       );
     }
 
@@ -750,39 +726,8 @@
       startSuspenseLoop();
       if (pollSyncTimer) { clearInterval(pollSyncTimer); pollSyncTimer = null; }
       if (gameStarted) {
-        readCurrentQuestion(true);
-      } else {
-        startQTimer(20);
+        readCurrentQuestion();
       }
-    }
-
-    function startQTimer(sec) {
-      clearInterval(qTimerId);
-      qTotalTime = sec; qTimeLeft = sec;
-      updateQTimerUI();
-      qTimerId = setInterval(() => {
-        qTimeLeft--;
-        updateQTimerUI();
-        if (qTimeLeft > 0 && qTimeLeft <= 5) sfx.tick();
-        if (qTimeLeft <= 0) {
-          clearInterval(qTimerId);
-          document.getElementById("qTimerText").textContent = "⏰ Hết giờ!";
-          sfx.wrong();
-        }
-      }, 1000);
-    }
-
-    function addTenSeconds() {
-      qTimeLeft += 10;
-      if (qTimeLeft > qTotalTime) qTotalTime = qTimeLeft;
-      updateQTimerUI();
-    }
-
-    function updateQTimerUI() {
-      const badge = document.getElementById("qTimerBadge");
-      document.getElementById("qTimerText").textContent = `⏱ ${qTimeLeft}s`;
-      badge.classList.toggle("danger", qTimeLeft <= 5);
-      document.getElementById("timerBar").style.width = `${Math.max(0, (qTimeLeft / qTotalTime) * 100)}%`;
     }
 
     function buildExplanation(qObj) {
@@ -794,7 +739,6 @@
     function selectOption(optIdx) {
       if (locked) return;
       locked = true;
-      clearInterval(qTimerId);
       stopSuspenseLoop();
       const chosenBtn = document.getElementById(`opt-${optIdx}`);
       chosenBtn.classList.add("pending");
@@ -1009,10 +953,6 @@
       updateLifelineButtons();
       sfx.lifeline();
 
-      // Pause main question timer while audience takes 30s to vote
-      clearInterval(qTimerId);
-      document.getElementById("qTimerText").textContent = "👥 Đang bình chọn 30s...";
-
       activePollId = `q${currentIdx + 1}_t${activeTeam + 1}_${Date.now()}`;
       seenVoteIds.clear();
       cloudVotes = { A: 0, B: 0, C: 0, D: 0 };
@@ -1103,7 +1043,6 @@
             zb.textContent = "✅ Đã chốt kết quả 30s!";
           }
           sfx.win();
-          if (!locked) startQTimer(20);
         }
       }, 1000);
 
@@ -1226,8 +1165,6 @@
       lifelines[activeTeam].hint--;
       updateLifelineButtons();
       sfx.lifeline();
-      addTenSeconds();
-      addTenSeconds();
       const candidates = [0, 1, 2, 3, 4, 5, 6].filter(i => i !== activeTeam);
       const assist = document.getElementById("assistPanel");
       assist.innerHTML = `
@@ -1295,7 +1232,6 @@
     }
 
     function showPodium() {
-      clearInterval(qTimerId);
       const ranked = getRankedTeams();
       const first = ranked[0];
       const second = ranked[1];
