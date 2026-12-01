@@ -320,7 +320,7 @@
       <div class="ring-mid">MILLIONAIRE</div>
       <div class="ring-bot">AI LÀ TRIỆU PHÚ</div>
     </div>
-    <p class="studio-sub">Group 8 · GE3 – TT0319 · 7 Teams Compete Across 40 Industry 4.0 &amp; 5.0 Tech Riddles<br><strong style="color:#fbbf24;">⚠️ Luật mới: Mỗi thành viên trong nhóm chỉ được trả lời đúng 1 lần (luân phiên nhau)!</strong></p>
+    <p class="studio-sub">Group 8 · GE3 – TT0319 · 7 Teams Compete Across 42 Industry 4.0 &amp; 5.0 Tech Riddles<br><strong style="color:#fbbf24;">⚠️ Luật mới: Mỗi thành viên trong nhóm chỉ được trả lời đúng 1 lần (luân phiên nhau)!</strong></p>
     <button class="lets-play-btn" onclick="startShow()">◆ LET'S PLAY! ◆</button>
   </div>
 
@@ -392,12 +392,12 @@
     </div>
 
     <div class="ladder">
-      <h3>Bảng 40 Câu Hỏi</h3>
+      <h3>Bảng 42 Câu Hỏi (6 Câu/Nhóm)</h3>
       <div class="q-pills" id="qPills"></div>
       <div class="tier-legend">
         <div><strong>Câu 1–14:</strong> +200.000đ / Sai -100.000đ</div>
         <div><strong>Câu 15–28:</strong> +500.000đ / Sai -250.000đ</div>
-        <div><strong>Câu 29–40:</strong> +1.000.000đ / Sai -500.000đ</div>
+        <div><strong>Câu 29–42:</strong> +1.000.000đ / Sai -500.000đ</div>
       </div>
     </div>
   </div>
@@ -444,7 +444,9 @@
       { q: "By crunching millions of barometric, seismic, and ocean-buoy readings per second, I sound the alarm hours before a tsunami or super-typhoon strikes the coast. Who am I?", vi: "Bằng cách xử lý hàng triệu dữ liệu áp suất, địa chấn và phao biển mỗi giây, tôi gióng hồi chuông cảnh báo nhiều giờ trước khi sóng thần hay siêu bão đổ bộ.", a: "AI Disaster Early-Warning System", d: ["Conventional Barometer Station", "Geostationary TV Broadcast Link", "Emergency Siren Loudspeaker"] },
       { q: "Designed for Industry 5.0, I treat waste as a design flaw—capturing exhaust heat, purifying process water, and feeding recycled materials back into zero-emission production. Who am I?", vi: "Được thiết kế cho Công nghiệp 5.0, tôi coi rác thải là một lỗi thiết kế — thu hồi nhiệt thừa, lọc sạch nước sản xuất và đưa vật liệu tái chế quay lại vòng tuần hoàn không phát thải.", a: "Circular Zero-Waste Green Factory", d: ["High-Output Mass Assembly Plant", "Automated Coal-Fired Foundry", "Single-Use Packaging Line"] },
       { q: "Compressing live camera feeds and spatial audio across continents in milliseconds, I let global teams read each other's facial expressions without boarding an airplane. Who am I?", vi: "Nén hình ảnh trực tiếp và âm thanh không gian xuyên lục địa trong vài mili-giây, tôi giúp các đội nhóm toàn cầu nhìn rõ biểu cảm của nhau mà không cần lên máy bay.", a: "Real-Time Video Conferencing", d: ["Asynchronous Voice Messaging", "Encrypted File Transfer Protocol", "Remote Desktop Terminal"] },
-      { q: "I am the fragile barrier between your digital identity and impostors—strongest when I combine something you know, something you hold, and something you biologically are. Who am I?", vi: "Tôi là rào chắn bảo vệ danh tính số của bạn trước kẻ mạo danh — mạnh nhất khi kết hợp thứ bạn nhớ, thiết bị bạn cầm và đặc điểm sinh trắc học của chính bạn.", a: "Multi-Factor Authentication & Passkey", d: ["Public Profile Handle", "Browser Session Cookie", "Static IP Address"] }
+      { q: "I am the fragile barrier between your digital identity and impostors—strongest when I combine something you know, something you hold, and something you biologically are. Who am I?", vi: "Tôi là rào chắn bảo vệ danh tính số của bạn trước kẻ mạo danh — mạnh nhất khi kết hợp thứ bạn nhớ, thiết bị bạn cầm và đặc điểm sinh trắc học của chính bạn.", a: "Multi-Factor Authentication & Passkey", d: ["Public Profile Handle", "Browser Session Cookie", "Static IP Address"] },
+      { q: "Fed by live IoT sensors from a real jet engine or factory floor, I am a living virtual replica that lets engineers test breakdowns safely before touching real steel. Who am I?", vi: "Nhận dữ liệu thời gian thực từ cảm biến IoT trên động cơ hay nhà máy thật, tôi là bản sao số sống động giúp kỹ sư thử nghiệm sự cố an toàn trước khi chạm vào máy thật.", a: "Digital Twin", d: ["Static 3D CAD Blueprint", "Cloud Backup Snapshot", "Animated Game Texture"] },
+      { q: "Blending rooftop solar panels, local battery banks, and AI load balancing, I keep hospitals and neighborhoods powered cleanly even when the national grid goes dark. Who am I?", vi: "Kết hợp pin mặt trời mái nhà, pin lưu trữ cục bộ và AI cân bằng tải, tôi giúp bệnh viện và khu dân cư luôn có điện sạch ngay cả khi lưới điện quốc gia mất điện.", a: "Smart Energy Microgrid", d: ["Diesel Backup Generator", "High-Voltage Substation", "Standard Wall Outlet"] }
     ];
 
     let scores = [0, 0, 0, 0, 0, 0, 0];
@@ -1354,7 +1356,7 @@
     }
 
     function resetGame() {
-      if (!confirm("Làm lại toàn bộ điểm 7 nhóm, quyền trợ giúp, đồng hồ và 40 câu hỏi?")) return;
+      if (!confirm("Làm lại toàn bộ điểm 7 nhóm, quyền trợ giúp, đồng hồ và 42 câu hỏi?")) return;
       scores = [0, 0, 0, 0, 0, 0, 0];
       lifelines = Array.from({ length: 7 }, () => ({ f50: 2, poll: 1, hint: 1, swap: 1 }));
       done.clear();
