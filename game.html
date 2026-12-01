@@ -994,6 +994,13 @@
       recomputeLiveVotes();
     }
 
+    function openQrZoom(src) {
+      const m = document.getElementById("qrZoomModal");
+      const im = document.getElementById("qrZoomImg");
+      if (im && src) im.src = src;
+      if (m) m.style.display = "flex";
+    }
+
     async function useAudiencePoll() {
       if (locked || lifelines[activeTeam].poll <= 0) return;
       lifelines[activeTeam].poll--;
@@ -1036,21 +1043,32 @@
       }).catch(() => {});
 
       const instantVoteUrl = `${UNIVERSAL_VOTE_URL}?pid=${encodeURIComponent(activePollId)}&q=${currentIdx + 1}&t=${activeTeam + 1}&a=${encodeURIComponent(currentOptions[0] || "A")}&b=${encodeURIComponent(currentOptions[1] || "B")}&c=${encodeURIComponent(currentOptions[2] || "C")}&d=${encodeURIComponent(currentOptions[3] || "D")}`;
-      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=165x165&data=${encodeURIComponent(instantVoteUrl)}`;
+      const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=12&data=${encodeURIComponent(instantVoteUrl)}`;
       const assist = document.getElementById("assistPanel");
       assist.innerHTML = `
-        <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center;text-align:left;">
+        <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:center;text-align:left;">
           <div style="text-align:center;">
-            <img src="${qrSrc}" alt="QR Vote" style="width:138px;height:138px;border-radius:10px;border:3px solid #fbbf24;background:#fff;padding:5px;display:block;margin:0 auto 6px;" />
+            <img src="${qrSrc}" alt="QR Vote" onclick="openQrZoom('${qrSrc}')" title="Bấm để phóng to QR toàn màn hình" style="width:240px;height:240px;border-radius:14px;border:4px solid #fbbf24;background:#fff;padding:10px;display:block;margin:0 auto 8px;cursor:zoom-in;box-shadow:0 0 25px rgba(251,191,36,0.35);" />
+            <div style="display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
+              <button class="clock-btn" style="background:linear-gradient(90deg,#38bdf8,#0284c7);color:#fff;font-weight:900;padding:5px 12px;font-size:0.82rem;" onclick="openQrZoom('${qrSrc}')">🔍 Phóng to QR cực đại</button>
+            </div>
             <a href="${instantVoteUrl}" target="_blank" style="color:#38bdf8;font-weight:900;font-size:0.84rem;text-decoration:underline;display:block;">🔗 balinhnguyen63-sys.github.io/ge3-nhom8</a>
             <a href="/vote" target="_blank" style="color:#94a3b8;font-size:0.75rem;text-decoration:underline;">(hoặc mở trang bình chọn máy chủ ↗)</a>
           </div>
           <div style="flex:1;min-width:295px;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-              <span style="font-size:0.98rem;font-weight:900;color:#fbbf24;">👥 KHÁN GIẢ BÌNH CHỌN: <span id="pollCountdownBadge" style="color:#86efac;">⏱ Còn 30s</span></span>
-              <button class="clock-btn" style="background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#09102b;font-weight:900;padding:5px 11px;font-size:0.8rem;" onclick="simulateStudioPoll()">📊 Khảo sát tự động</button>
+              <span style="font-size:1.05rem;font-weight:900;color:#fbbf24;">👥 KHÁN GIẢ BÌNH CHỌN: <span id="pollCountdownBadge" style="color:#86efac;">⏱ Còn 30s</span></span>
+              <button class="clock-btn" style="background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#09102b;font-weight:900;padding:6px 12px;font-size:0.82rem;" onclick="simulateStudioPoll()">📊 Khảo sát tự động</button>
             </div>
             <div id="pollBarsBox" style="display:flex;gap:8px;justify-content:space-between;text-align:center;"></div>
+          </div>
+        </div>
+        <div id="qrZoomModal" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:9950;background:rgba(2,6,23,0.92);align-items:center;justify-content:center;flex-direction:column;padding:20px;cursor:zoom-out;">
+          <div style="background:#0f172a;border:3px solid #fbbf24;border-radius:24px;padding:24px 28px;text-align:center;box-shadow:0 0 50px rgba(251,191,36,0.45);" onclick="event.stopPropagation()">
+            <div style="font-size:1.35rem;font-weight:900;color:#fbbf24;margin-bottom:10px;">📱 QUÉT MÃ QR ĐỂ BÌNH CHỌN (30 GIÂY)</div>
+            <img id="qrZoomImg" src="${qrSrc}" alt="QR Big" style="width:min(76vw,410px);height:min(76vw,410px);background:#fff;padding:12px;border-radius:16px;border:4px solid #38bdf8;display:block;margin:0 auto 12px;" />
+            <div id="qrZoomTimer" style="font-size:1.2rem;font-weight:900;color:#86efac;margin-bottom:12px;">⏱ Đang mở bình chọn 30s...</div>
+            <button class="btn-next" style="padding:9px 22px;font-size:0.95rem;" onclick="document.getElementById('qrZoomModal').style.display='none'">✖ Đóng phóng to</button>
           </div>
         </div>
       `;
@@ -1065,8 +1083,10 @@
       pollCountdownId = setInterval(() => {
         pollSecondsLeft--;
         const b = document.getElementById("pollCountdownBadge");
+        const zb = document.getElementById("qrZoomTimer");
         if (pollSecondsLeft > 0) {
           if (b) b.textContent = `⏱ Còn ${pollSecondsLeft}s`;
+          if (zb) zb.textContent = `⏱ Còn ${pollSecondsLeft}s để bình chọn!`;
           if (pollSecondsLeft <= 5) sfx.tick();
         } else {
           clearInterval(pollCountdownId);
@@ -1075,6 +1095,10 @@
           if (b) {
             b.style.color = "#fbbf24";
             b.textContent = "✅ Đã chốt kết quả 30s!";
+          }
+          if (zb) {
+            zb.style.color = "#fbbf24";
+            zb.textContent = "✅ Đã chốt kết quả 30s!";
           }
           sfx.win();
           if (!locked) startQTimer(20);
