@@ -869,7 +869,7 @@
     let liveVotes = { A: 0, B: 0, C: 0, D: 0 };
     let ntfySource = null;
     let pollCountdownId = null;
-    let pollSecondsLeft = 15;
+    let pollSecondsLeft = 30;
 
     function recomputeLiveVotes() {
       ["A", "B", "C", "D"].forEach(k => {
@@ -1000,9 +1000,9 @@
       updateLifelineButtons();
       sfx.lifeline();
 
-      // Pause main question timer while audience takes 15s to vote
+      // Pause main question timer while audience takes 30s to vote
       clearInterval(qTimerId);
-      document.getElementById("qTimerText").textContent = "👥 Đang bình chọn 15s...";
+      document.getElementById("qTimerText").textContent = "👥 Đang bình chọn 30s...";
 
       activePollId = `q${currentIdx + 1}_t${activeTeam + 1}_${Date.now()}`;
       seenVoteIds.clear();
@@ -1047,7 +1047,7 @@
           </div>
           <div style="flex:1;min-width:295px;">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-              <span style="font-size:0.98rem;font-weight:900;color:#fbbf24;">👥 KHÁN GIẢ BÌNH CHỌN: <span id="pollCountdownBadge" style="color:#86efac;">⏱ Còn 15s</span></span>
+              <span style="font-size:0.98rem;font-weight:900;color:#fbbf24;">👥 KHÁN GIẢ BÌNH CHỌN: <span id="pollCountdownBadge" style="color:#86efac;">⏱ Còn 30s</span></span>
               <button class="clock-btn" style="background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#09102b;font-weight:900;padding:5px 11px;font-size:0.8rem;" onclick="simulateStudioPoll()">📊 Khảo sát tự động</button>
             </div>
             <div id="pollBarsBox" style="display:flex;gap:8px;justify-content:space-between;text-align:center;"></div>
@@ -1061,7 +1061,7 @@
       pollSyncTimer = setInterval(refreshPollView, 1000);
 
       if (pollCountdownId) clearInterval(pollCountdownId);
-      pollSecondsLeft = 15;
+      pollSecondsLeft = 30;
       pollCountdownId = setInterval(() => {
         pollSecondsLeft--;
         const b = document.getElementById("pollCountdownBadge");
@@ -1074,7 +1074,7 @@
           refreshPollView();
           if (b) {
             b.style.color = "#fbbf24";
-            b.textContent = "✅ Đã chốt kết quả 15s!";
+            b.textContent = "✅ Đã chốt kết quả 30s!";
           }
           sfx.win();
           if (!locked) startQTimer(20);
@@ -1082,8 +1082,8 @@
       }, 1000);
 
       speakMC(
-        `Group ${activeTeam + 1} asked the audience! Everyone has 15 seconds to scan the QR code or open the link and vote A, B, C, or D!`,
-        `Nhóm ${activeTeam + 1} hỏi ý kiến khán giả! Cả lớp có 15 giây để quét mã QR hoặc vào link bình chọn A, B, C hoặc D!`
+        `Group ${activeTeam + 1} asked the audience! Everyone has 30 seconds to scan the QR code or open the link and vote A, B, C, or D!`,
+        `Nhóm ${activeTeam + 1} hỏi ý kiến khán giả! Cả lớp có 30 giây để quét mã QR hoặc vào link bình chọn A, B, C hoặc D!`
       );
     }
 

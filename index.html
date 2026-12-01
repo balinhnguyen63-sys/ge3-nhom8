@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bình Chọn Khán Giả (15s) — Ai Là Triệu Phú (Nhóm 8)</title>
+  <title>Bình Chọn Khán Giả (30s) — Ai Là Triệu Phú (Nhóm 8)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -77,15 +77,15 @@
   <div class="card">
     <div class="top-row">
       <span class="badge" id="teamBadge">AI LÀ TRIỆU PHÚ · NHÓM 8</span>
-      <span class="timer-pill" id="timerPill">⏱ 15s</span>
+      <span class="timer-pill" id="timerPill">⏱ 30s</span>
     </div>
     <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
-    <h2>👥 Khán Giả Bình Chọn (15 Giây)</h2>
+    <h2>👥 Khán Giả Bình Chọn (30 Giây)</h2>
     <div class="q-en" id="qEn">Đang kết nối trường quay...</div>
-    <div class="q-vi" id="qVi">Hãy chọn đáp án bạn cho là đúng nhất trong 15 giây:</div>
+    <div class="q-vi" id="qVi">Hãy chọn đáp án bạn cho là đúng nhất trong 30 giây:</div>
     <div id="opts"></div>
     <div class="msg" id="msg">✅ Đã gửi bình chọn! Kết quả đã tự động cập nhật lên màn hình chính!</div>
-    <div class="expired-msg" id="expiredMsg">⏰ Đã hết 15 giây bình chọn! Hãy nhìn lên màn hình chính để xem kết quả!</div>
+    <div class="expired-msg" id="expiredMsg">⏰ Đã hết 30 giây bình chọn! Hãy nhìn lên màn hình chính để xem kết quả!</div>
   </div>
 
   <script>
@@ -94,12 +94,12 @@
 
     let currentPollId = "";
     let votedPollId = localStorage.getItem("altp_voted_poll_id") || "";
-    let timeLeft = 15;
+    let timeLeft = 30;
     let countdownId = null;
 
     function startCountdown(secondsLeft) {
       clearInterval(countdownId);
-      timeLeft = Math.max(0, Math.min(15, secondsLeft));
+      timeLeft = Math.max(0, Math.min(30, secondsLeft));
       updateTimerUI();
       if (timeLeft <= 0) {
         lockExpired();
@@ -120,7 +120,7 @@
       const bar = document.getElementById("barFill");
       pill.textContent = timeLeft > 0 ? `⏱ Còn ${timeLeft}s` : "⏰ Hết giờ";
       pill.classList.toggle("danger", timeLeft <= 5);
-      bar.style.width = `${Math.max(0, (timeLeft / 15) * 100)}%`;
+      bar.style.width = `${Math.max(0, (timeLeft / 30) * 100)}%`;
     }
 
     function lockExpired() {
@@ -159,7 +159,7 @@
       }
 
       const elapsed = st.started_at ? Math.floor((Date.now() - st.started_at) / 1000) : 0;
-      const remain = (elapsed >= 0 && elapsed <= 20) ? Math.max(1, 15 - elapsed) : 15;
+      const remain = (elapsed >= 0 && elapsed <= 35) ? Math.max(1, 30 - elapsed) : 30;
       startCountdown(remain);
     }
 
@@ -199,8 +199,8 @@
         poll_id: pid,
         q_num: qNum,
         team_num: tNum,
-        q_en: p.get("qe") || `Question #${qNum} — Choose A, B, C, or D in 15 seconds:`,
-        q_vi: "Chọn ngay đáp án A, B, C hoặc D bên dưới trong 15 giây:",
+        q_en: p.get("qe") || `Question #${qNum} — Choose A, B, C, or D in 30 seconds:`,
+        q_vi: "Chọn ngay đáp án A, B, C hoặc D bên dưới trong 30 giây:",
         options: opts,
         started_at: Date.now()
       });
